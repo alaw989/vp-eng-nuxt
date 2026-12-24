@@ -614,3 +614,19 @@ describe('PdfViewer Component', () => {
     })
   })
 })
+
+describe('PdfViewer reduced motion', () => {
+  it.each([
+    ['with a thumbnail', { url: '/a.pdf', thumbnail: '/a.jpg' }],
+    ['without a thumbnail', { url: '/a.pdf' }],
+  ])('does not zoom or slide a card %s', (_, pdf) => {
+    const wrapper = mount(PdfViewer, {
+      props: { pdfs: [pdf] },
+      global: { stubs: { NuxtImg: { template: '<img />' }, Icon: { template: '<i />' }, teleport: true } }
+    })
+    const moving = wrapper.findAll('*').flatMap(el => el.classes())
+      .filter(c => /(?:^|:)-?(?:scale|translate-[xy])-/.test(c))
+    expect(moving.length).toBeGreaterThan(0)
+    expect(moving.filter(c => !c.startsWith('motion-safe:'))).toEqual([])
+  })
+})

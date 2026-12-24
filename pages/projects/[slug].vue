@@ -31,7 +31,8 @@
       <!-- Page Header -->
       <PageBanner
         :headline="projectTitle"
-        :subheadline="projectDescription"
+        :subheadline="projectExcerpt"
+        drawing="none"
         aria-label="Project page banner"
       >
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-6 text-sm text-white/80">
@@ -110,7 +111,7 @@
           <!-- Main content -->
           <div class="lg:col-span-2 space-y-12">
             <!-- Project Overview Section -->
-            <section>
+            <section v-if="hasOverview">
               <h2 class="text-3xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-primary pl-4">
                 Project Overview
               </h2>
@@ -118,7 +119,7 @@
             </section>
 
             <!-- Social Share Section -->
-            <div class="pt-6 border-t border-neutral-200">
+            <div :class="{ 'pt-6 border-t border-neutral-200': hasOverview }">
               <LazySocialShare
                 :title="projectTitle"
                 :description="projectDescription"
@@ -127,9 +128,9 @@
 
             <!-- Services Provided Section -->
             <section v-if="servicesProvided.length > 0">
-              <h3 class="text-2xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-secondary pl-4">
+              <h2 class="text-2xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-secondary pl-4">
                 Services Provided
-              </h3>
+              </h2>
               <div class="flex flex-wrap gap-3">
                 <span
                   v-for="service in servicesProvided"
@@ -146,10 +147,10 @@
           <div class="space-y-8">
             <!-- Quick Stats (divs, not asides: a complementary landmark can't sit inside main) -->
             <div class="card bg-neutral-50 p-6">
-              <h3 class="font-bold text-neutral-900 mb-6 flex items-center gap-2 text-lg">
+              <h2 class="font-bold text-neutral-900 mb-6 flex items-center gap-2 text-lg">
                 <Icon name="mdi:information" class="w-5 h-5 text-primary" />
                 Project Details
-              </h3>
+              </h2>
               <div class="space-y-4">
                 <div v-if="projectStats.year" class="flex justify-between items-center pb-3 border-b border-neutral-200">
                   <span class="text-neutral-600 text-sm">Year Completed</span>
@@ -176,7 +177,7 @@
 
             <!-- CTA -->
             <div class="border-l-2 border-primary bg-neutral-50 p-6">
-              <h4 class="font-bold text-neutral-900 mb-2 text-lg">Start Your Project</h4>
+              <h3 class="font-bold text-neutral-900 mb-2 text-lg">Start Your Project</h3>
               <p class="text-neutral-600 mb-5 text-sm">Need similar structural engineering services? Let's discuss your requirements.</p>
               <NuxtLink
                 to="/contact"
@@ -193,7 +194,6 @@
       <!-- Services CTA -->
       <CtaBlock
         headline="Engineering Excellence for Every Project"
-        subheadline="From concept to completion, VP Associates delivers superior structural engineering services"
         primary-label="Get a Quote"
         secondary-label="Our Services"
         secondary-to="/services"
@@ -238,17 +238,20 @@ const projectYear = computed(() => {
   const year = String(project.value?.custom_fields?.project_year || '').trim()
   return year && year !== '0' ? year : ''
 })
-const projectDescription = computed(() => {
+const projectExcerpt = computed(() => {
   const excerpt = project.value?.excerpt?.rendered || ''
-  return decodeHtmlEntities(excerpt.replace(/<[^>]*>/g, '').trim()) ||
-    `${projectTitle.value} by VP Associates`
+  return decodeHtmlEntities(excerpt.replace(/<[^>]*>/g, '').trim())
+})
+// Search and share previews need a description even when the page shows none
+const projectDescription = computed(() => projectExcerpt.value || `${projectTitle.value} by VP Associates`)
+// Text or embedded media; WordPress can send empty paragraphs
+const hasOverview = computed(() => {
+  const html = project.value?.content?.rendered || ''
+  return /<(img|iframe|video|audio|embed|object|table|svg)\b/i.test(html) ||
+    html.replace(/<[^>]*>|&nbsp;/g, '').trim() !== ''
 })
 const projectStats = computed(() => project.value?.custom_fields || {})
-const servicesProvided = computed(() => project.value?.custom_fields?.services_provided || [
-  'Structural Engineering',
-  'Design Services',
-  'Code Compliance'
-])
+const servicesProvided = computed(() => project.value?.custom_fields?.services_provided || [])
 // Project images - fetched from WordPress API
 const projectImages = computed(() => {
   const apiImages = project.value?.images

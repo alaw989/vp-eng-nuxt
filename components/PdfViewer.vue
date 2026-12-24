@@ -31,7 +31,7 @@
               <NuxtImg
                 :src="pdf.thumbnail || pdf.preview"
                 :alt="pdf.title || `Document ${index + 1}`"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                class="w-full h-full object-cover motion-safe:group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
                 :width="400"
                 :height="300"
@@ -43,7 +43,7 @@
             >
               <Icon
                 name="mdi:file-pdf-box"
-                class="w-16 h-16 text-alert/70 group-hover:scale-110 transition-transform duration-300"
+                class="w-16 h-16 text-alert/70 motion-safe:group-hover:scale-110 transition-transform duration-300"
               />
               <span class="mt-2 text-sm text-neutral-500">PDF Document</span>
             </div>
@@ -51,7 +51,7 @@
             <!-- Overlay with view button -->
             <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
               <button
-                class="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0 bg-white text-neutral-900 px-6 py-3 rounded-sm font-semibold shadow-lg hover:bg-primary hover:text-white flex items-center gap-2"
+                class="opacity-0 group-hover:opacity-100 transition-all duration-300 transform motion-safe:translate-y-4 motion-safe:group-hover:translate-y-0 bg-white text-neutral-900 px-6 py-3 rounded-sm font-semibold shadow-lg hover:bg-primary hover:text-white flex items-center gap-2"
                 @click="openPdf(pdf, index)"
                 :aria-label="`View ${pdf.title || 'PDF'}`"
               >

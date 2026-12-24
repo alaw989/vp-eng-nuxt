@@ -4,7 +4,7 @@
     <PageBanner
       eyebrow="Industrial · Commercial · Bridges"
       headline="Our Projects"
-      subheadline="A portfolio of successful structural engineering projects across Tampa Bay"
+      subheadline="A portfolio of successful structural engineering projects"
       aria-label="Projects page banner"
     />
 
@@ -138,7 +138,7 @@
 
         <!-- Result count -->
         <p class="eyebrow text-neutral-600">
-          <span aria-live="polite">{{ filteredProjects.length }} project{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
+          <span aria-live="polite">{{ filteredProjects.length }} drawing{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
           <span v-if="totalPages > 1"> · Page {{ currentPage }} of {{ totalPages }}</span>
         </p>
       </div>
@@ -243,7 +243,7 @@ const { containerRef: projectsContainer, animateFilter } = useFilterTransition()
 // SEO Meta Tags
 usePageMeta({
   title: 'Projects',
-  description: 'Browse VP Associates\' portfolio of structural engineering projects across Tampa Bay including commercial, industrial and bridge projects.',
+  description: 'Browse VP Associates\' portfolio of structural engineering projects including commercial, industrial and bridge projects.',
   keywords: 'structural engineering portfolio, engineering projects, Tampa Bay projects, commercial engineering, industrial structures, bridge engineering',
   ogImage: 'https://vp-associates.com/images/og-projects.jpg',
 })
@@ -606,7 +606,9 @@ function goToPage(page: number) {
   nextTick(() => {
     const element = document.getElementById('projects-grid')
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // An explicit 'smooth' beats the CSS reduced-motion override, so ask here
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
     }
   })
 }
