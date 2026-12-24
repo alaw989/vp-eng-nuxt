@@ -47,16 +47,11 @@ describe('useScrollReveal Composable', () => {
     expect(() => useScrollReveal({ rootMargin: '-50px' })).not.toThrow()
   })
 
-  it('accepts custom staggerChildren option', () => {
-    expect(() => useScrollReveal({ staggerChildren: true })).not.toThrow()
-  })
-
   it('accepts all options', () => {
     const options = {
       threshold: 0.25,
       once: false,
       rootMargin: '-100px',
-      staggerChildren: true,
     }
 
     expect(() => useScrollReveal(options)).not.toThrow()
@@ -76,12 +71,6 @@ describe('useScrollReveal Composable', () => {
   })
 
   it('uses default rootMargin of 0px', () => {
-    const { target } = useScrollReveal()
-
-    expect(target).toBeDefined()
-  })
-
-  it('uses default staggerChildren of false', () => {
     const { target } = useScrollReveal()
 
     expect(target).toBeDefined()
@@ -112,66 +101,6 @@ describe('useScrollReveal Composable', () => {
     }).not.toThrow()
   })
 
-  it('handles staggerChildren with target element', () => {
-    const { target } = useScrollReveal({ staggerChildren: true })
-
-    const container = document.createElement('div')
-    container.innerHTML = `
-      <div class="stagger-item">Item 1</div>
-      <div class="stagger-item">Item 2</div>
-      <div class="stagger-item">Item 3</div>
-    `
-    document.body.appendChild(container)
-
-    target.value = container
-
-    // Target should have the stagger items
-    const items = container.querySelectorAll('.stagger-item')
-    expect(items.length).toBe(3)
-
-    document.body.removeChild(container)
-  })
-
-  it('applies stagger delays to children', async () => {
-    const { target } = useScrollReveal({ staggerChildren: true })
-
-    const container = document.createElement('div')
-    container.innerHTML = `
-      <div class="stagger-item">Item 1</div>
-      <div class="stagger-item">Item 2</div>
-    `
-    document.body.appendChild(container)
-
-    target.value = container
-
-    // Trigger intersection by setting target
-    await nextTick()
-
-    // Items should have transitionDelay set
-    const items = container.querySelectorAll<HTMLElement>('.stagger-item')
-    items.forEach((item, index) => {
-      const expectedDelay = `${100 + (index * 80)}ms`
-      expect(item.style.transitionDelay).toBe(expectedDelay)
-    })
-
-    document.body.removeChild(container)
-  })
-
-  it('handles target with no stagger items', () => {
-    const { target } = useScrollReveal({ staggerChildren: true })
-
-    const container = document.createElement('div')
-    container.innerHTML = '<div>Not a stagger item</div>'
-    document.body.appendChild(container)
-
-    target.value = container
-
-    const items = container.querySelectorAll('.stagger-item')
-    expect(items.length).toBe(0)
-
-    document.body.removeChild(container)
-  })
-
   it('can be created with once set to false', () => {
     const { target, isVisible } = useScrollReveal({ once: false })
 
@@ -195,31 +124,5 @@ describe('useScrollReveal Composable', () => {
     expect(() => useScrollReveal({ threshold: 0 })).not.toThrow()
     expect(() => useScrollReveal({ threshold: 0.5 })).not.toThrow()
     expect(() => useScrollReveal({ threshold: 1 })).not.toThrow()
-  })
-
-  it('handles multiple stagger items correctly', async () => {
-    const { target } = useScrollReveal({ staggerChildren: true })
-
-    const container = document.createElement('div')
-    for (let i = 0; i < 10; i++) {
-      const item = document.createElement('div')
-      item.className = 'stagger-item'
-      item.textContent = `Item ${i}`
-      container.appendChild(item)
-    }
-    document.body.appendChild(container)
-
-    target.value = container
-    await nextTick()
-
-    const items = container.querySelectorAll<HTMLElement>('.stagger-item')
-    expect(items.length).toBe(10)
-
-    // Check that each item has a different delay
-    const delays = Array.from(items).map(item => item.style.transitionDelay)
-    const uniqueDelays = new Set(delays)
-    expect(uniqueDelays.size).toBe(10)
-
-    document.body.removeChild(container)
   })
 })

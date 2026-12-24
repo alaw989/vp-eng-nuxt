@@ -32,4 +32,11 @@ describe('ProcessSteps Component', () => {
     const wrapper = mount(ProcessSteps, { props: { steps: processSteps } })
     expect(wrapper.find('h3').text()).toContain('Step 1:')
   })
+
+  it('server-renders full-length connector lines', () => {
+    const wrapper = mount(ProcessSteps, { props: { steps: processSteps } })
+    for (const line of wrapper.findAll('[data-testid="process-connector"]')) {
+      expect(line.classes().some(c => c.includes('scale-'))).toBe(false)
+    }
+  })
 })
