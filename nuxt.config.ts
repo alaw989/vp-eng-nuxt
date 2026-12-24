@@ -301,7 +301,16 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,woff2}'],
       // Banner drawings (full ~105KB, lite ~20KB gzipped) are fetched by
       // BannerDrawing when a banner needs one; only that device's size is used
-      globIgnores: ['images/drawings/**'],
+      // Photos are left out too: image-cache keeps the ones a visitor views.
+      // The header logo stays in, so the offline page has it. Project and
+      // service detail pages are cached when visited, not all up front.
+      globIgnores: [
+        'images/!(vp-logo.png)',
+        'images/*/**/*',
+        '_ipx/**',
+        'projects/*/*',
+        'services/*/*',
+      ],
       // Runtime caching strategies
       runtimeCaching: [
         // Navigations: try the network, then the cache, then the offline page
@@ -323,6 +332,19 @@ export default defineNuxtConfig({
             },
             precacheFallback: {
               fallbackURL: '/offline'
+            }
+          }
+        },
+        // Page data for client-side navigation, so a visited detail page
+        // still opens offline
+        {
+          urlPattern: /\/_payload\.json(?:\?.*)?$/i,
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'payload-cache',
+            expiration: {
+              maxEntries: 50,
+              maxAgeSeconds: 60 * 60 * 24 * 7 // 7 days
             }
           }
         },
