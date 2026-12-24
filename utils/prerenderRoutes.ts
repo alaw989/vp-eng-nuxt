@@ -43,6 +43,10 @@ export async function wordpressRoutes(wpApiUrl: string, fetchImpl: FetchLike = f
     slugs(wpApiUrl, 'projects', fetchImpl),
     slugs(wpApiUrl, 'services', fetchImpl),
   ])
+  // No projects means the CMS is broken: publishing that would drop every project page
+  if (projects.length === 0) {
+    throw new Error('Fetching projects slugs failed: the list is empty')
+  }
   return [
     ...projects.map(slug => `/projects/${encodeURIComponent(slug)}`),
     ...services.map(slug => `/services/${encodeURIComponent(slug)}`),

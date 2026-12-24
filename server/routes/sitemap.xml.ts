@@ -1,6 +1,6 @@
 // Dynamic sitemap generation for services and projects from WordPress API
 // Includes all static pages and dynamic routes with proper lastmod timestamps
-// Falls back to static data when WordPress API is unavailable
+// Services fall back to static slugs when WordPress is unavailable; projects do not
 export default defineEventHandler(async (event) => {
   const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://vp-associates.com'
   const wpApiUrl = process.env.NUXT_PUBLIC_WP_API_URL || 'https://cms.vp-associates.com/wp-json/wp/v2'
@@ -29,15 +29,6 @@ export default defineEventHandler(async (event) => {
     { slug: 'foundation-design' },
     { slug: 'seawall-design' },
     { slug: 'steel-detailing' },
-  ]
-
-  // Static fallback projects (mirrors server/api/projects.get.ts)
-  const staticProjects = [
-    { slug: 'tampa-marina-complex' },
-    { slug: 'downtown-office-tower' },
-    { slug: 'coastal-seawall-system' },
-    { slug: 'luxury-residential-estate' },
-    { slug: 'industrial-warehouse-complex' },
   ]
 
   // Fetch services from WordPress API with error handling
@@ -75,39 +66,22 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Fetch projects from WordPress API with error handling
-  let projectsFetched = false
-  try {
-    const projectsResponse = await fetch(`${wpApiUrl}/projects?per_page=100&_fields=slug,date`, {
-      signal: AbortSignal.timeout(10000), // 10 second timeout
-    })
-    if (projectsResponse.ok) {
-      const projects = await projectsResponse.json()
-      if (Array.isArray(projects) && projects.length > 0) {
-        for (const project of projects) {
-          urls.push({
-            loc: `/projects/${project.slug}`,
-            lastmod: project.date ? new Date(project.date).toISOString() : undefined,
-            changefreq: 'monthly',
-            priority: 0.7,
-          })
-        }
-        projectsFetched = true
-      }
-    }
-  } catch (error) {
-    // Silently fall back to static projects
+  // Fetch projects from WordPress API. No fallback: a sitemap without the real
+  // list fails the build instead of listing made-up project URLs
+  const projectsResponse = await fetch(`${wpApiUrl}/projects?per_page=100&_fields=slug,date`, {
+    signal: AbortSignal.timeout(10000), // 10 second timeout
+  })
+  const projects = projectsResponse.ok ? await projectsResponse.json() : null
+  if (!Array.isArray(projects) || projects.length === 0) {
+    throw createError({ statusCode: 502, statusMessage: 'Project list unavailable' })
   }
-
-  // Use static fallback if no projects were fetched
-  if (!projectsFetched) {
-    for (const project of staticProjects) {
-      urls.push({
-        loc: `/projects/${project.slug}`,
-        changefreq: 'monthly',
-        priority: 0.7,
-      })
-    }
+  for (const project of projects) {
+    urls.push({
+      loc: `/projects/${project.slug}`,
+      lastmod: project.date ? new Date(project.date).toISOString() : undefined,
+      changefreq: 'monthly',
+      priority: 0.7,
+    })
   }
 
   // Generate XML sitemap with proper formatting

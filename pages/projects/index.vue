@@ -138,7 +138,7 @@
 
         <!-- Result count -->
         <p class="eyebrow text-neutral-600">
-          <span aria-live="polite">{{ filteredProjects.length }} project{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
+          <span aria-live="polite">{{ filteredProjects.length }} drawing{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
           <span v-if="totalPages > 1"> · Page {{ currentPage }} of {{ totalPages }}</span>
         </p>
       </div>
@@ -251,12 +251,16 @@ usePageMeta({
 const route = useRoute()
 
 // Fetch projects from WordPress API
-const { data: projectsResponse, pending } = await useFetch('/api/projects', {
+const { data: projectsResponse, pending, error: projectsError } = await useFetch('/api/projects', {
   query: {
     ...PROJECTS_PAGE_QUERY,
     _nocache: route.query.nocache ? '1' : undefined
   }
 })
+// Stop the build rather than publish an empty projects page
+if (import.meta.prerender && projectsError.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 
 const projectsData = computed(() => {
   const response = projectsResponse.value as any

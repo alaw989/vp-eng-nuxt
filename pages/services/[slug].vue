@@ -471,7 +471,7 @@ const allProjects = computed(() => {
   return data.map((p: any) => ({
     title: decodeHtmlEntities(p.title?.rendered) || 'Project',
     slug: p.slug || 'project',
-    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
+    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: decodeHtmlEntities(p.custom_fields?.project_category) || 'Project',
     location: decodeHtmlEntities(p.custom_fields?.project_location) || 'Tampa Bay',
     year: p.custom_fields?.project_year || new Date().getFullYear().toString(),

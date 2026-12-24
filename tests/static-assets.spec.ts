@@ -2,9 +2,11 @@
  * Every /images/... path hardcoded in the source must exist in public/.
  * A missing file fails `nuxt generate` (IPX 404) or ships a broken image.
  */
-import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { describe, it, expect, vi } from 'vitest'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
+import { getManifest } from 'workbox-build'
 
 const ROOT = join(__dirname, '..')
 const SCAN_DIRS = ['pages', 'components', 'layouts', 'composables', 'utils', 'server']
@@ -34,5 +36,52 @@ describe('static image references', () => {
       .filter(({ path }) => !existsSync(join(ROOT, 'public', path)))
       .map(({ file, path }) => `${file}: ${path}`)
     expect(missing).toEqual([])
+  })
+})
+
+describe('service worker precache', () => {
+  // Runs Workbox's own matching over a stand-in for the generated site
+  async function precached(files: string[]) {
+    vi.stubGlobal('defineNuxtConfig', (config: unknown) => config)
+    const { default: config } = await import('../nuxt.config')
+    vi.unstubAllGlobals()
+    const { globPatterns, globIgnores } = (config as any).pwa.workbox
+    const dir = mkdtempSync(join(tmpdir(), 'precache-'))
+    try {
+      for (const file of files) {
+        mkdirSync(dirname(join(dir, file)), { recursive: true })
+        writeFileSync(join(dir, file), 'x')
+      }
+      // @vite-pwa/nuxt adds the payload pattern itself
+      const { manifestEntries } = await getManifest({
+        globDirectory: dir,
+        globPatterns: [...globPatterns, '**/_payload.json'],
+        globIgnores,
+      })
+      return manifestEntries!.map(e => (typeof e === 'string' ? e : e.url)).sort()
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  it('keeps the app shell and offline page, not photos or detail pages', async () => {
+    const shell = [
+      '_nuxt/entry.js',
+      'images/vp-logo.png',
+      'offline/index.html',
+      'projects/_payload.json',
+      'projects/index.html',
+      'services/index.html',
+    ]
+    const onDemand = [
+      '_ipx/w_800/images/hero/a.jpg',
+      'images/hero-1.jpg',
+      'images/logo.png',
+      'images/team/a.jpg',
+      'projects/a/_payload.json',
+      'projects/a/index.html',
+      'services/a/index.html',
+    ]
+    expect(await precached([...shell, ...onDemand])).toEqual(shell.sort())
   })
 })
