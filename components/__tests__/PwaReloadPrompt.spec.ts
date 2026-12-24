@@ -3,6 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount } from '@vue/test-utils'
+import PwaReloadPrompt from '../PwaReloadPrompt.vue'
 
 describe('PwaReloadPrompt Component', () => {
   let mockPwa: any
@@ -362,5 +364,24 @@ describe('PwaReloadPrompt Component', () => {
       showOfflinePrompt = mockPwa.offlineReady === true
       expect(showOfflinePrompt).toBe(true)
     })
+  })
+})
+
+describe('PwaReloadPrompt reduced motion', () => {
+  it('slides only for visitors who have not asked for less motion', () => {
+    vi.stubGlobal('useNuxtApp', () => ({ $pwa: {} }))
+    const wrapper = mount(PwaReloadPrompt, {
+      global: { stubs: { transition: { template: '<div class="t"><slot /></div>' } } }
+    })
+    const transitions = wrapper.findAll('.t')
+    expect(transitions).toHaveLength(2)
+    for (const t of transitions) {
+      for (const attr of ['enter-from-class', 'leave-to-class']) {
+        const classes = t.attributes(attr)!.split(' ')
+        expect(classes).toContain('motion-safe:translate-y-full')
+        expect(classes).not.toContain('translate-y-full')
+      }
+    }
+    vi.unstubAllGlobals()
   })
 })

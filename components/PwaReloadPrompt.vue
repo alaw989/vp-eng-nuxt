@@ -28,11 +28,11 @@ function closePrompt() {
   <!-- Update Available Prompt -->
   <Transition
     enter-active-class="transition ease-out duration-300"
-    enter-from-class="transform translate-y-full opacity-0"
+    enter-from-class="transform motion-safe:translate-y-full opacity-0"
     enter-to-class="transform translate-y-0 opacity-100"
     leave-active-class="transition ease-in duration-200"
     leave-from-class="transform translate-y-0 opacity-100"
-    leave-to-class="transform translate-y-full opacity-0"
+    leave-to-class="transform motion-safe:translate-y-full opacity-0"
   >
     <div
       v-if="showUpdatePrompt"
@@ -99,11 +99,11 @@ function closePrompt() {
   <!-- Offline Ready Prompt -->
   <Transition
     enter-active-class="transition ease-out duration-300"
-    enter-from-class="transform translate-y-full opacity-0"
+    enter-from-class="transform motion-safe:translate-y-full opacity-0"
     enter-to-class="transform translate-y-0 opacity-100"
     leave-active-class="transition ease-in duration-200"
     leave-from-class="transform translate-y-0 opacity-100"
-    leave-to-class="transform translate-y-full opacity-0"
+    leave-to-class="transform motion-safe:translate-y-full opacity-0"
   >
     <div
       v-if="showOfflinePrompt"

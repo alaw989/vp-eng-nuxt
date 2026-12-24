@@ -606,7 +606,9 @@ function goToPage(page: number) {
   nextTick(() => {
     const element = document.getElementById('projects-grid')
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // An explicit 'smooth' beats the CSS reduced-motion override, so ask here
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
     }
   })
 }

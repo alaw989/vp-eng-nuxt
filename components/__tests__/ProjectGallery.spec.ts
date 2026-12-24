@@ -1591,3 +1591,22 @@ describe('ProjectGallery Component', () => {
     })
   })
 })
+
+describe('ProjectGallery reduced motion', () => {
+  it('does not zoom the main image or the current thumbnail', async () => {
+    const wrapper = mount(ProjectGallery, {
+      props: { images: ['/a.jpg', '/b.jpg'], projectName: 'Test Project' },
+      global: { stubs: { NuxtImg: { template: '<img />' }, Icon: true, teleport: true } }
+    })
+    const main = wrapper.find('img').classes()
+    expect(main).toContain('motion-safe:group-hover:scale-105')
+    expect(main).not.toContain('group-hover:scale-105')
+
+    await wrapper.find('[role="button"]').trigger('click')
+    const thumbs = wrapper.findAll('[role="tab"]')
+    expect(thumbs).toHaveLength(2)
+    for (const thumb of thumbs) expect(thumb.classes()).toContain('motion-reduce:transition-none')
+    wrapper.unmount()
+    document.body.style.overflow = ''
+  })
+})
