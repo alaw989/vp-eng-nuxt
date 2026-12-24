@@ -22,9 +22,7 @@
         <span
           v-if="index < steps.length - 1"
           data-testid="process-connector"
-          class="absolute pointer-events-none left-7 top-14 -bottom-8 w-px origin-top md:left-14 md:-right-8 md:top-7 md:bottom-auto md:w-auto md:h-px md:origin-left bg-primary/50 transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:!scale-100"
-          :class="isVisible ? 'scale-100' : 'scale-y-0 md:scale-y-100 md:scale-x-0'"
-          :style="{ transitionDelay: `${index * 200}ms` }"
+          class="absolute pointer-events-none left-7 top-14 -bottom-8 w-px origin-top md:left-14 md:-right-8 md:top-7 md:bottom-auto md:w-auto md:h-px md:origin-left bg-primary/50"
           aria-hidden="true"
         >
           <svg class="absolute -bottom-1 -left-[3.5px] rotate-90 md:rotate-0 md:bottom-auto md:left-auto md:-right-px md:-top-[3.5px] w-2 h-2 text-primary/70" viewBox="0 0 8 8" fill="currentColor">
@@ -42,11 +40,23 @@
 </template>
 
 <script setup lang="ts">
-import { useScrollReveal } from '~/composables/useScrollReveal'
+import { useReveal, type RevealPart } from '~/composables/useReveal'
 
 defineProps<{
   steps: { title: string; text: string }[]
 }>()
 
-const { target, isVisible } = useScrollReveal({ threshold: 0.3 })
+// The connectors draw themselves from station to station: down on phones, across from md
+const revealParts = (root: HTMLElement): RevealPart[] => {
+  const from = window.matchMedia('(min-width: 768px)').matches ? 'scaleX(0)' : 'scaleY(0)'
+  return [...root.querySelectorAll('[data-testid="process-connector"]')].map((el, index) => ({
+    el,
+    from: { transform: from },
+    to: { transform: 'none' },
+    duration: 700,
+    delay: index * 200
+  }))
+}
+
+const { target } = useReveal(revealParts, { threshold: 0.3 })
 </script>

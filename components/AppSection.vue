@@ -1,13 +1,12 @@
 <template>
   <section
-    ref="sectionRef"
+    ref="target"
     :class="[
       'section relative overflow-hidden',
       bgColorClass,
       paddingClass,
       {
         'scroll-reveal': animateOnScroll,
-        visible: isVisible,
         'stagger-children': staggerChildren
       }
     ]"
@@ -25,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { useScrollReveal } from '~/composables/useScrollReveal'
+import { useReveal, type RevealPart } from '~/composables/useReveal'
 
 interface Props {
   bgColor?: 'white' | 'neutral' | 'primary' | 'primary-dark' | 'secondary' | 'neutral-50' | 'neutral-100' | 'neutral-50-pattern' | 'neutral-100-pattern' | 'secondary/5' | 'secondary/10'
@@ -56,22 +55,29 @@ const props = withDefaults(defineProps<Props>(), {
   cornerAccent: 'none'
 })
 
-const sectionRef = ref<HTMLElement>()
+// Sections rise into view; with staggerChildren their .stagger-item cards follow
+const revealParts = (section: HTMLElement): RevealPart[] => {
+  if (!props.animateOnScroll) return []
+  const rise = (el: Element, distance: number, duration: number, delay = 0): RevealPart => ({
+    el,
+    from: { opacity: 0, transform: `translateY(${distance}px)` },
+    to: { opacity: 1, transform: 'none' },
+    duration,
+    delay
+  })
+  const items = props.staggerChildren ? [...section.querySelectorAll('.stagger-item')] : []
+  return [
+    rise(section, 40, 800),
+    ...items.map((item, index) => rise(item, 20, 600, 100 + index * 80))
+  ]
+}
+
 // Reveal once the section's top edge is 10% above the bottom of the screen.
 // A ratio threshold can never be met by a section taller than the screen
 // allows (a phone's one-column project grid), so it would stay hidden.
-const { target, isVisible, hasRevealed } = useScrollReveal({
+const { target } = useReveal(revealParts, {
   threshold: 0,
-  once: true,
-  rootMargin: '0px 0px -10% 0px',
-  staggerChildren: props.staggerChildren
-})
-
-// Sync target with sectionRef for scroll animation
-watchEffect(() => {
-  if (props.animateOnScroll) {
-    target.value = sectionRef.value
-  }
+  rootMargin: '0px 0px -10% 0px'
 })
 
 // Four backgrounds only: white, one light tint, and the navy and dark bands.
@@ -111,29 +117,3 @@ const paddingClass = computed(() => {
   return paddings[props.padding]
 })
 </script>
-
-<style scoped>
-.section.scroll-reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-}
-
-.section.scroll-reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Reduced motion support for scroll animations */
-@media (prefers-reduced-motion: reduce) {
-  .section.scroll-reveal {
-    transition: opacity 300ms linear;
-    transform: none !important;
-  }
-
-  .section.scroll-reveal.visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-</style>

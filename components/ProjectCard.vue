@@ -62,9 +62,11 @@
       ]">
         {{ category }}
       </div>
+      <!-- Navy is unreadable on the dark card, so only the light card's title
+           turns navy on hover; the dark card shows hover with its border -->
       <h3 :class="[
-        'text-xl font-bold mb-2 group-hover:text-primary transition-colors',
-        darkMode ? 'text-white' : 'text-neutral-900'
+        'text-xl font-bold mb-2 transition-colors',
+        darkMode ? 'text-white' : 'text-neutral-900 group-hover:text-primary'
       ]">
         {{ title }}
       </h3>

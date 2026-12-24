@@ -190,38 +190,6 @@
         </div>
       </AppSection>
 
-      <!-- Related Projects -->
-      <AppSection v-if="hasRelatedProjects" bg-color="neutral-50" animate-on-scroll>
-        <SectionHeading
-          title="Related Projects"
-          lede="Explore similar projects we've completed"
-        />
-
-        <div class="grid md:grid-cols-3 gap-8">
-          <ProjectCard
-            v-for="relatedProject in relatedProjects"
-            :key="relatedProject.slug"
-            :title="relatedProject.title"
-            :slug="relatedProject.slug"
-            :description="relatedProject.description"
-            :category="relatedProject.category"
-            :location="relatedProject.location"
-            :year="relatedProject.year"
-            :image="relatedProject.image"
-          />
-        </div>
-
-        <div class="mt-12">
-          <NuxtLink
-            to="/projects"
-            class="btn-outline"
-          >
-            View All Projects
-            <Icon name="mdi:arrow-right" class="w-5 h-5" />
-          </NuxtLink>
-        </div>
-      </AppSection>
-
       <!-- Services CTA -->
       <CtaBlock
         headline="Engineering Excellence for Every Project"
@@ -252,6 +220,11 @@ const { data: wpProjects, pending, error } = await useFetch(
     transform: (data: any[]) => data?.[0] || null,
   }
 )
+
+// A failed read must stop the build, not publish "Project Not Found" at a real URL
+if (import.meta.prerender && error.value) {
+  throw createError({ statusCode: 500, statusMessage: `Could not read project "${slug}"`, fatal: true })
+}
 
 const project = computed(() => wpProjects.value)
 
@@ -306,78 +279,6 @@ watchEffect(() => {
     activeTab.value = 'documents'
   }
 })
-// All available projects for related projects (from static data - would come from API in production)
-const allProjectsData = [
-  {
-    title: 'Tampa Marina Complex',
-    slug: 'tampa-marina-complex',
-    description: 'Complete structural design for a 50-slip marina',
-    category: 'Marine',
-    location: 'Tampa, FL',
-    year: 2024,
-    image: '/images/hero/construction-steel-beams-1920w.jpg'
-  },
-  {
-    title: 'Downtown Office Tower',
-    slug: 'downtown-office-tower',
-    description: 'Structural steel design for 12-story office building',
-    category: 'Commercial',
-    location: 'Tampa, FL',
-    year: 2023,
-    image: '/images/hero/construction-building-frame-1920w.jpg'
-  },
-  {
-    title: 'Coastal Seawall System',
-    slug: 'coastal-seawall-system',
-    description: 'Engineered seawall protection system',
-    category: 'Marine',
-    location: 'Clearwater, FL',
-    year: 2024,
-    image: '/images/hero/construction-concrete-1920w.jpg'
-  },
-  {
-    title: 'Luxury Residential Estate',
-    slug: 'luxury-residential-estate',
-    description: 'Complete structural design for 8,000 sq ft waterfront residence',
-    category: 'Residential',
-    location: 'St. Petersburg, FL',
-    year: 2024,
-    image: '/images/hero/construction-building-frame-1920w.jpg'
-  },
-  {
-    title: 'Industrial Warehouse Complex',
-    slug: 'industrial-warehouse-complex',
-    description: 'Pre-engineered metal building structure with 40,000 sq ft warehouse',
-    category: 'Industrial',
-    location: 'Brandon, FL',
-    year: 2023,
-    image: '/images/hero/construction-steel-beams-1920w.jpg'
-  },
-  {
-    title: 'School Classroom Wing',
-    slug: 'school-classroom-wing',
-    description: 'Masonry and steel design for new 2-story classroom addition',
-    category: 'Institutional',
-    location: 'Lakeland, FL',
-    year: 2023,
-    image: '/images/hero/construction-structural-1920w.jpg'
-  }
-]
-
-// Related projects: filtered by same category, excluding current, limited to 3
-const relatedProjects = computed(() => {
-  if (!project.value) return []
-
-  const currentCategory = project.value?.custom_fields?.category?.[0]
-  if (!currentCategory) return []
-
-  // Filter by same category, exclude current project, limit to 3
-  return allProjectsData
-    .filter(p => p.category === currentCategory && p.slug !== slug)
-    .slice(0, 3)
-})
-
-const hasRelatedProjects = computed(() => relatedProjects.value.length > 0)
 
 // Breadcrumbs for SEO and navigation
 const projectBreadcrumbs = computed(() => [

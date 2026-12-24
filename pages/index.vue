@@ -228,9 +228,13 @@ const services = computed(() => {
 })
 
 // Fetch projects from API
-const { data: projectsResponse } = await useFetch('/api/projects', {
+const { data: projectsResponse, error: projectsError } = await useFetch('/api/projects', {
   query: { per_page: 100 },
 })
+// Stop the build rather than publish a page without the project list
+if (import.meta.prerender && projectsError.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 const projectsData = computed(() => (projectsResponse.value as any)?.data || [])
 
 // Icon mapping for project categories
