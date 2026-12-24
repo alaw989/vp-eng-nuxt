@@ -377,6 +377,11 @@ function syncFromUrl() {
 }
 
 onMounted(syncFromUrl)
+// On a direct ?q= visit the query can arrive mid-hydration, and the input's
+// late mounted hook then blanks the box above its results: fill it again
+onNuxtReady(() => {
+  if (searchInput.value) searchInput.value.value = searchQuery.value
+})
 // The header's search link (/search) clears a search in progress
 watch(() => route.query.q, syncFromUrl)
 

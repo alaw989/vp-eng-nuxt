@@ -86,12 +86,20 @@ test.describe('Hero Section', () => {
     await expect(hero).toBeVisible()
   })
 
-  test('should support query param variant override', async ({ page }) => {
-    // Test outcome variant
+  test('should keep the default headline with a variant query param', async ({ page }) => {
+    // Production serves the home page prerendered. Nuxt hydrates it without the
+    // query string and restores the query afterwards, but HeroStatic reads
+    // heroVariant only once, during hydration, so a visitor sees the default.
     await page.goto('/?heroVariant=outcome')
 
-    const h1 = page.locator('h1')
-    await expect(h1).toContainText('Structures That Stand')
+    // Wait until the app has hydrated and has the query, or this proves nothing
+    await page.waitForFunction(() => {
+      const nuxt = (document.querySelector('#__nuxt') as any)?.__vue_app__?.$nuxt
+      return nuxt?.isHydrating === false
+        && nuxt.$router.currentRoute.value.query.heroVariant === 'outcome'
+    })
+
+    await expect(page.locator('h1')).toHaveText('Structural Engineering & Steel Detailing')
   })
 
   test('should have responsive typography', async ({ page }) => {

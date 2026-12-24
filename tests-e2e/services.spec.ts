@@ -29,7 +29,7 @@ test.describe('Services Pages', () => {
     const serviceSlugs = ['structural-steel-design-2', 'concrete-design', 'foundation-design'];
 
     for (const slug of serviceSlugs) {
-      const response = await page.request.get(`http://localhost:3000/services/${slug}`);
+      const response = await page.request.get(`/services/${slug}`);
 
       if (response.status() === 200) {
         await page.goto(`/services/${slug}`);
