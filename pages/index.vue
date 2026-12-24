@@ -120,8 +120,8 @@
       </div>
     </AppSection>
 
-    <!-- Testimonials Section -->
-    <AppSection bg-color="white" animate-on-scroll>
+    <!-- Testimonials Section: left out entirely while there are none -->
+    <AppSection v-if="testimonials.length > 0" bg-color="white" animate-on-scroll>
       <SectionHeading
         title="What People Say"
         lede="Trusted by architects, contractors, and developers throughout Florida"
@@ -131,15 +131,9 @@
       <div class="max-w-6xl mx-auto px-4">
         <ClientOnly>
           <LazyTestimonialsSlider
-            v-if="testimonials.length > 0"
             :testimonials="testimonials"
             :items-per-slide="3"
           />
-          <!-- Fallback if no testimonials -->
-          <div v-else class="text-center py-12">
-            <Icon name="mdi:comment-quote-outline" class="w-16 h-16 text-neutral-300 mx-auto mb-4" />
-            <p class="text-neutral-500">Testimonials coming soon.</p>
-          </div>
           <template #fallback>
             <!-- SSR placeholder matching mobile layout to minimize CLS -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -324,7 +318,7 @@ const carouselSlides = computed(() => {
     id: index + 1,
     title: decodeHtmlEntities(p.title?.rendered) || 'Project',
     slug: p.slug || 'project',
-    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
+    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: p.custom_fields?.project_category || 'Project',
     location: p.custom_fields?.project_location || '',
     year: p.custom_fields?.project_year || '',
@@ -348,7 +342,7 @@ const featuredProjects = computed(() => {
     return wpFeatured.map((p: any) => ({
       title: decodeHtmlEntities(p.title?.rendered) || 'Project',
       slug: p.slug || 'project',
-      description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
+      description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
       category: p.custom_fields?.project_category || 'Project',
       location: p.custom_fields?.project_location || '',
       year: p.custom_fields?.project_year || '',

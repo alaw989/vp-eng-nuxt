@@ -138,7 +138,7 @@
 
         <!-- Result count -->
         <p class="eyebrow text-neutral-600">
-          <span aria-live="polite">{{ filteredProjects.length }} project{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
+          <span aria-live="polite">{{ filteredProjects.length }} drawing{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
           <span v-if="totalPages > 1"> · Page {{ currentPage }} of {{ totalPages }}</span>
         </p>
       </div>
