@@ -27,6 +27,7 @@
         :subheadline="serviceDescription"
         :background-image="serviceHeroImage"
         :background-alt="`${serviceTitle} hero image`"
+        :drawing="serviceDrawings[slug]"
         aria-label="Service page banner"
       />
 
@@ -364,17 +365,23 @@ const staticServices: Record<string, any> = {
 // Hero image mapping for service detail pages
 const serviceHeroImages: Record<string, string> = {
   'structural-steel-design-2': '/images/hero/construction-steel-beams-1920w.jpg',
-  'concrete-design': '/images/hero/construction-building-frame-1920w.jpg',
-  'masonry-design': '/images/hero/construction-building-frame-1920w.jpg',
-  'wood-design': '/images/hero/construction-building-frame-1920w.jpg',
-  // No photo: PageBanner renders its drawing-sheet grid
+  // No photo: PageBanner shows one of VP's own drawings
+  'concrete-design': '',
+  'masonry-design': '',
+  'wood-design': '',
   'foundation-design': '',
   'seawall-design': '',
   'steel-connection-design': '/images/hero/construction-steel-beams-1920w.jpg',
-  // Same photo as WordPress's 2018 featured image, at full width
-  'cad-3d-modeling': '/images/hero/home-header-1920w.webp',
-  'inspection-services': '/images/hero/construction-site-1920w.jpg',
+  'cad-3d-modeling': '',
+  'inspection-services': '',
   'steel-detailing': '/images/hero/construction-steel-structure-1920w.jpg'
+}
+
+// Pages that show the second drawing; the rest get PageBanner's default
+const serviceDrawings: Record<string, 'rms-iso'> = {
+  'concrete-design': 'rms-iso',
+  'wood-design': 'rms-iso',
+  'inspection-services': 'rms-iso'
 }
 
 const heroFallback = '/images/hero/home-header-1920w.webp'
