@@ -9,7 +9,7 @@
         <!-- Logo: never shrinks, so a crowded row can't squash it -->
         <NuxtLink to="/" class="flex items-center shrink-0" aria-label="VP Associates Home">
           <img
-            src="/images/vp-logo.png"
+            src="/images/vp-logo.svg"
             alt="VP & Associates, Inc. Logo"
             class="h-12 w-auto logo-black"
             width="180"

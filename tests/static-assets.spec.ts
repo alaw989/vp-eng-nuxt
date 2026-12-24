@@ -39,6 +39,20 @@ describe('static image references', () => {
   })
 })
 
+describe('vector logo', () => {
+  const file = join(ROOT, 'public/images/vp-logo.svg')
+
+  it('is a small SVG of outlines only, at the proportions of the PNG it replaces', () => {
+    const svg = readFileSync(file, 'utf8')
+    const png = readFileSync(join(ROOT, 'public/images/vp-logo.png'))
+    const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)]
+    expect(svg).toContain(`width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`)
+    // No <text>, so no font stands in for the lettering, and no embedded raster
+    expect([...new Set([...svg.matchAll(/<([a-zA-Z][\w:-]*)/g)].map(m => m[1]))]).toEqual(['svg', 'path'])
+    expect(statSync(file).size).toBeLessThan(10_000)
+  })
+})
+
 describe('service worker precache', () => {
   // Runs Workbox's own matching over a stand-in for the generated site
   async function precached(files: string[]) {
@@ -67,7 +81,7 @@ describe('service worker precache', () => {
   it('keeps the app shell and offline page, not photos or detail pages', async () => {
     const shell = [
       '_nuxt/entry.js',
-      'images/vp-logo.png',
+      'images/vp-logo.svg',
       'offline/index.html',
       'projects/_payload.json',
       'projects/index.html',
@@ -77,6 +91,8 @@ describe('service worker precache', () => {
       '_ipx/w_800/images/hero/a.jpg',
       'images/hero-1.jpg',
       'images/logo.png',
+      'images/logo.svg',
+      'images/vp-logo.png',
       'images/team/a.jpg',
       'projects/a/_payload.json',
       'projects/a/index.html',

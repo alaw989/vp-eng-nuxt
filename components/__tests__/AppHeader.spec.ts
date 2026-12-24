@@ -128,7 +128,7 @@ describe('AppHeader Component', () => {
         }
       }
     })
-    expect(wrapper.html()).toContain('/images/vp-logo.png')
+    expect(wrapper.html()).toContain('/images/vp-logo.svg')
     // HTML escapes & to &amp;
     expect(wrapper.html()).toContain('VP &amp; Associates')
   })

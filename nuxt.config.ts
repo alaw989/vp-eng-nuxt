@@ -305,7 +305,7 @@ export default defineNuxtConfig({
       // The header logo stays in, so the offline page has it. Project and
       // service detail pages are cached when visited, not all up front.
       globIgnores: [
-        'images/!(vp-logo.png)',
+        'images/!(vp-logo.svg)',
         'images/*/**/*',
         '_ipx/**',
         'projects/*/*',

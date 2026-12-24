@@ -5,7 +5,8 @@ import AutoImport from 'unplugin-auto-import/vite'
 
 export default defineConfig({
   plugins: [
-    vue(),
+    // As Nuxt does: leave /public paths in templates alone instead of importing them
+    vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
     AutoImport({
       imports: [
         'vue',
