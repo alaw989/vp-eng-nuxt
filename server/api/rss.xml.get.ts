@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     },
     {
       title: 'Featured Projects from Our Portfolio',
-      description: 'Explore our portfolio of successful engineering projects across Tampa Bay including commercial, marine, residential, and industrial structures.',
+      description: 'Explore our portfolio of successful engineering projects including commercial, marine, residential, and industrial structures.',
       link: `${siteUrl}/projects`,
       pubDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toUTCString(),
       category: 'Projects'

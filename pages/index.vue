@@ -84,7 +84,7 @@
     <AppSection bg-color="neutral" animate-on-scroll stagger-children>
       <SectionHeading
         title="Featured Projects"
-        lede="Explore our portfolio of successful engineering projects across Tampa Bay"
+        lede="Explore our portfolio of successful engineering projects"
         dark
       />
 
@@ -122,10 +122,7 @@
 
     <!-- Testimonials Section: left out entirely while there are none -->
     <AppSection v-if="testimonials.length > 0" bg-color="white" animate-on-scroll>
-      <SectionHeading
-        title="What People Say"
-        lede="Trusted by architects, contractors, and developers throughout Florida"
-      />
+      <SectionHeading title="What People Say" />
 
       <!-- Testimonials Slider - ClientOnly to prevent SSR/client responsive mismatch -->
       <div class="max-w-6xl mx-auto px-4">

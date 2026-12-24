@@ -4,7 +4,7 @@
     <PageBanner
       eyebrow="Industrial · Commercial · Bridges"
       headline="Our Projects"
-      subheadline="A portfolio of successful structural engineering projects across Tampa Bay"
+      subheadline="A portfolio of successful structural engineering projects"
       aria-label="Projects page banner"
     />
 
@@ -243,7 +243,7 @@ const { containerRef: projectsContainer, animateFilter } = useFilterTransition()
 // SEO Meta Tags
 usePageMeta({
   title: 'Projects',
-  description: 'Browse VP Associates\' portfolio of structural engineering projects across Tampa Bay including commercial, industrial and bridge projects.',
+  description: 'Browse VP Associates\' portfolio of structural engineering projects including commercial, industrial and bridge projects.',
   keywords: 'structural engineering portfolio, engineering projects, Tampa Bay projects, commercial engineering, industrial structures, bridge engineering',
   ogImage: 'https://vp-associates.com/images/og-projects.jpg',
 })

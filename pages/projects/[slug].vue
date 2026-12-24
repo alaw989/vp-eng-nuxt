@@ -194,7 +194,6 @@
       <!-- Services CTA -->
       <CtaBlock
         headline="Engineering Excellence for Every Project"
-        subheadline="From concept to completion, VP Associates delivers superior structural engineering services"
         primary-label="Get a Quote"
         secondary-label="Our Services"
         secondary-to="/services"

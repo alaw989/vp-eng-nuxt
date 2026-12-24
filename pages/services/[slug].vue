@@ -431,9 +431,7 @@ const serviceCapabilities = computed(() => serviceContent.value.capabilities)
 const serviceBenefits = computed(() => [
   'Licensed Florida engineers',
   'Code-compliant designs',
-  'Fast turnaround times',
-  'Buildable solutions',
-  'Cost-effective optimization'
+  'Buildable solutions'
 ])
 
 const hasCapabilities = computed(() => serviceCapabilities.value.length > 0)
@@ -473,8 +471,9 @@ const allProjects = computed(() => {
     slug: p.slug || 'project',
     description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: decodeHtmlEntities(p.custom_fields?.project_category) || 'Project',
-    location: decodeHtmlEntities(p.custom_fields?.project_location) || 'Tampa Bay',
-    year: p.custom_fields?.project_year || new Date().getFullYear().toString(),
+    // Empty location and year stay hidden, as on the project page
+    location: decodeHtmlEntities(p.custom_fields?.project_location) || '',
+    year: String(p.custom_fields?.project_year || '').trim().replace(/^0$/, ''),
     // Get image from API
     image: (() => {
       // Try images array first

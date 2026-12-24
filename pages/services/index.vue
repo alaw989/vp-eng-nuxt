@@ -141,11 +141,9 @@ import { decodeHtmlEntities } from '~/utils/html'
 import { processSteps } from '~/utils/process'
 
 const reasons = [
-  { title: 'Fast Turnaround', text: 'We understand project timelines and deliver engineering designs on the schedule we agree at the start.' },
-  { title: 'Code Compliance', text: 'Every design meets or exceeds Florida Building Code requirements. No red flags, no delays.' },
+  { title: 'Code Compliance', text: 'Every design meets or exceeds Florida Building Code requirements.' },
   { title: 'Experienced Team', text: 'Engineers and detailers with over 30 years of combined experience across steel, concrete, masonry and wood.' },
   { title: 'Buildable Designs', text: 'Practical, constructible solutions that work in the field. We design with contractors in mind.' },
-  { title: 'Cost Effective', text: 'Optimized designs that minimize material while maintaining safety. Value engineering built in.' },
   { title: 'Responsive Service', text: "Real people answer the phone. We're available when you need us, from RFIs to site visits." },
 ]
 
