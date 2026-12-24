@@ -34,6 +34,7 @@
          faded out toward the headline under the navy bands' grid -->
     <div v-else class="absolute inset-0" aria-hidden="true">
       <BannerDrawing
+        v-if="drawing !== 'none'"
         data-testid="banner-drawing"
         :src="`/images/drawings/${drawing}.svg`"
         :lite-src="`/images/drawings/${drawing}-lite.svg`"
@@ -90,8 +91,8 @@ interface PageBannerProps {
   backgroundImage?: string
   backgroundAlt?: string
   ariaLabel?: string
-  /** Shop drawing behind a photo-less banner (see scripts/banner-drawing.py) */
-  drawing?: BannerDrawingName
+  /** Shop drawing behind a photo-less banner (see scripts/banner-drawing.py), or 'none' for the grid alone */
+  drawing?: BannerDrawingName | 'none'
 }
 
 const props = withDefaults(defineProps<PageBannerProps>(), {
