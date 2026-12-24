@@ -148,4 +148,23 @@ describe('ProjectCard Component', () => {
     // Should show gradient placeholder
     expect(wrapper.html()).toContain('bg-gradient-to-br')
   })
+
+  it('keeps the dark card title white on hover and shows hover on the border', () => {
+    const wrapper = mount(ProjectCard, {
+      props: { title: 'Test Project', slug: 'test', darkMode: true }
+    })
+
+    const title = wrapper.find('h3').classes()
+    expect(title).toContain('text-white')
+    expect(title.filter(c => c.includes('hover:text-'))).toEqual([])
+    expect(wrapper.classes()).toContain('hover:border-neutral-400')
+  })
+
+  it('turns the light card title navy on hover', () => {
+    const wrapper = mount(ProjectCard, {
+      props: { title: 'Test Project', slug: 'test' }
+    })
+
+    expect(wrapper.find('h3').classes()).toContain('group-hover:text-primary')
+  })
 })
