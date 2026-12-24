@@ -251,12 +251,16 @@ usePageMeta({
 const route = useRoute()
 
 // Fetch projects from WordPress API
-const { data: projectsResponse, pending } = await useFetch('/api/projects', {
+const { data: projectsResponse, pending, error: projectsError } = await useFetch('/api/projects', {
   query: {
     ...PROJECTS_PAGE_QUERY,
     _nocache: route.query.nocache ? '1' : undefined
   }
 })
+// Stop the build rather than publish an empty projects page
+if (import.meta.prerender && projectsError.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 
 const projectsData = computed(() => {
   const response = projectsResponse.value as any
