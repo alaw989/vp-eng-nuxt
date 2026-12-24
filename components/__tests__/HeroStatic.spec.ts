@@ -4,6 +4,8 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import HeroStatic from '../HeroStatic.vue'
 
 // Mock @vueuse/core
@@ -260,5 +262,16 @@ describe('HeroStatic Component', () => {
         expect(activeVariant).toBe(expected)
       })
     })
+  })
+
+  // jsdom does not apply SFC styles, so read the source
+  it('never hides its text while it rises into place', () => {
+    const source = readFileSync(resolve(__dirname, '../HeroStatic.vue'), 'utf8')
+    const styles = source.slice(source.indexOf('<style'))
+
+    expect(styles).not.toMatch(/opacity\s*:\s*0(?![.\d])/)
+    for (const part of ['headline', 'subheadline', 'cta']) {
+      expect(styles).toMatch(new RegExp(`\\.hero-animate-${part} \\{\\s*animation: rise [^;]* backwards;`))
+    }
   })
 })

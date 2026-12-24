@@ -171,29 +171,22 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Entrance animations for hero content */
+/* Entrance: text rises but never fades, so it is readable at first paint */
 .hero-animate-headline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.2s forwards;
+  animation: rise 0.7s ease-out 0.2s backwards;
 }
 
 .hero-animate-subheadline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.4s forwards;
+  animation: rise 0.7s ease-out 0.4s backwards;
 }
 
 .hero-animate-cta {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.6s forwards;
+  animation: rise 0.7s ease-out 0.6s backwards;
 }
 
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes rise {
+  from {
+    transform: translateY(30px);
   }
 }
 
@@ -202,8 +195,6 @@ a:focus-visible {
   .hero-animate-headline,
   .hero-animate-subheadline,
   .hero-animate-cta {
-    opacity: 1;
-    transform: translateY(0);
     animation: none;
   }
 }
