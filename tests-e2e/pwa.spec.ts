@@ -17,6 +17,15 @@ test.describe('Service worker', () => {
     }), { timeout: 15000 }).toEqual({ active: 'activated', controller: true })
   })
 
+  test('a first visit is not interrupted by an offline-ready message', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+    // The message appeared as soon as the worker finished installing
+    await page.waitForTimeout(3000)
+
+    await expect(page.getByText(/ready to work offline/i)).toHaveCount(0)
+  })
+
   test('unknown URLs still get the site 404 while online', async ({ page }) => {
     await page.goto('/projects')
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
