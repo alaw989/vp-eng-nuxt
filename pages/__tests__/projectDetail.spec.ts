@@ -9,7 +9,7 @@ import PageBanner from '../../components/PageBanner.vue'
 import ProjectPage from '../projects/[slug].vue'
 
 // What the CMS answers; each read runs the page's transform as useFetch does
-const api = vi.hoisted(() => ({ body: [] as unknown, down: false }))
+const api = vi.hoisted(() => ({ body: [] as unknown, down: false, slug: 's-101' }))
 
 vi.mock('#app', () => ({
   useFetch: async (_url: string, options: { transform: (body: unknown) => unknown }) => {
@@ -29,7 +29,7 @@ vi.mock('#app', () => ({
     await refresh()
     return { data, error, pending: ref(false), refresh }
   },
-  useRoute: () => ({ params: { slug: 's-101' } }),
+  useRoute: () => ({ params: { slug: api.slug } }),
   useRuntimeConfig: () => ({ public: { wpApiUrl: '/wp' } }),
 }))
 
@@ -149,6 +149,18 @@ describe('project page reads in the browser', () => {
     expect(wrapper.text()).not.toContain('Project Not Found')
   })
 
+  it.each(['s-101.', '(s-101)', 's-101, '])('opens the project for a link pasted as %j', async (slug) => {
+    api.slug = slug
+    try {
+      const wrapper = await render(empty)
+      expect(wrapper.text()).toContain('Project Details')
+      expect(wrapper.text()).not.toContain('This page could not load')
+    }
+    finally {
+      api.slug = 's-101'
+    }
+  })
+
   it('says not found only when the CMS answers with no project', async () => {
     api.down = false
     api.body = []
@@ -184,6 +196,16 @@ describe('project page during prerender', () => {
     ['another project', [{ ...empty, slug: 'another-job' }]],
   ])('stops the build on %s', async (_name, body) => {
     expect(await prerender(body)).toContain('Could not read project "s-101"')
+  })
+
+  it('stops the build on a slug that only nearly matches', async () => {
+    api.slug = 's-101.'
+    try {
+      expect(await prerender([empty])).toContain('Could not read project "s-101."')
+    }
+    finally {
+      api.slug = 's-101'
+    }
   })
 
   it('builds the page for the requested project', async () => {

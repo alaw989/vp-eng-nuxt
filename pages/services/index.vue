@@ -160,7 +160,6 @@ usePageMeta({
   title: 'Services',
   description: 'VP Associates provides comprehensive structural engineering services including steel, concrete, masonry, wood, foundations, seawalls, and steel detailing in Tampa Bay.',
   keywords: 'structural steel design, concrete design, masonry design, wood design, foundation design, seawall design, steel detailing, Tampa Bay engineering',
-  ogImage: 'https://vp-associates.com/images/og-services.jpg',
 })
 
 const route = useRoute()

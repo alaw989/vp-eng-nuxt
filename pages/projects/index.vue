@@ -247,7 +247,6 @@ usePageMeta({
   title: 'Projects',
   description: 'Browse VP Associates\' portfolio of structural engineering projects including commercial, industrial and bridge projects.',
   keywords: 'structural engineering portfolio, engineering projects, Tampa Bay projects, commercial engineering, industrial structures, bridge engineering',
-  ogImage: 'https://vp-associates.com/images/og-projects.jpg',
 })
 
 const route = useRoute()

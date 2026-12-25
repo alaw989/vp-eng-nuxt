@@ -588,7 +588,6 @@ watchEffect(() => {
     usePageMeta({
       title,
       description,
-      ogImage: 'https://vp-associates.com/images/og-services.jpg',
       ogType: 'article',
       canonicalUrl,
     })

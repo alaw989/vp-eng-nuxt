@@ -53,6 +53,16 @@ describe('vector logo', () => {
   })
 })
 
+describe('images other sites load', () => {
+  // The old share images were SVG text named .jpg, so shared links had no picture
+  it('are real JPEG and PNG files', () => {
+    const share = readFileSync(join(ROOT, 'public/images/og-default.jpg'))
+    expect(share.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+    const logo = readFileSync(join(ROOT, 'public/images/vp-logo-navy.png'))
+    expect(logo.subarray(1, 4).toString()).toBe('PNG')
+  })
+})
+
 describe('service worker precache', () => {
   // Runs Workbox's own matching over a stand-in for the generated site
   async function precached(files: string[]) {

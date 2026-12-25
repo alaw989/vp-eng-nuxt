@@ -243,8 +243,11 @@ const { data: wpProjects, pending, error, refresh } = await useFetch(
       // Anything else (a PHP notice before the JSON arrives as a string) is a failed read
       if (!Array.isArray(data)) throw new Error('Expected a list of projects')
       if (data.length === 0) return null
-      // WordPress percent-encodes slugs outside ASCII and ignores case
-      if (decodeURIComponent(String(data[0]?.slug)).toLowerCase() !== slug.toLowerCase()) {
+      // WordPress percent-encodes slugs outside ASCII and ignores case. It also drops
+      // punctuation around a slug, so a link pasted with its full stop still opens;
+      // a build asks only for exact slugs
+      const wanted = import.meta.prerender ? slug : slug.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+      if (decodeURIComponent(String(data[0]?.slug)).toLowerCase() !== wanted.toLowerCase()) {
         throw new Error('Read a different project')
       }
       return data[0]
@@ -325,12 +328,11 @@ watchEffect(() => {
   if (project.value?.title?.rendered) {
     const title = projectTitle.value
     const description = projectDescription.value
-    const canonicalUrl = `https://vp-associates.com/projects/${slug}`
+    const canonicalUrl = `https://vp-associates.com/projects/${project.value.slug || slug}`
 
     usePageMeta({
       title,
       description,
-      ogImage: 'https://vp-associates.com/images/og-projects.jpg',
       ogType: 'article',
       canonicalUrl,
     })

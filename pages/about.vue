@@ -237,7 +237,7 @@ useJsonld({
   '@type': 'Organization',
   name: 'VP Associates',
   url: 'https://vp-associates.com',
-  logo: 'https://vp-associates.com/wp-content/uploads/2018/06/vplogowhite.png',
+  logo: 'https://vp-associates.com/images/vp-logo-navy.png',
   description: 'Structural engineering and steel detailing firm in Tampa, FL',
   foundingDate: '2007',
   address: {
