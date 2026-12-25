@@ -941,4 +941,43 @@ describe('AppHeader Component', () => {
       expect(mockRoute.value.path).toBe('/some-path')
     })
   })
+
+  describe('Phone and current page', () => {
+    const mountAt = (path: string) => {
+      mockRoute.value = { path }
+      return mount(AppHeader, {
+        global: {
+          stubs: {
+            NuxtLink: { template: '<a :href="to"><slot /></a>', props: ['to'] },
+            Icon: { template: '<span class="icon" />' }
+          }
+        }
+      })
+    }
+
+    it('has a tel: link in the desktop row and atop the mobile menu', () => {
+      const wrapper = mountAt('/')
+      const desktop = wrapper.find('nav[aria-label="Main navigation"] a[href^="tel:"]')
+      const first = wrapper.find('nav[aria-label="Mobile navigation"] a')
+
+      expect(desktop.attributes('href')).toBe('tel:+18134862079')
+      expect(desktop.text()).toBe('(813) 486-2079')
+      expect(first.attributes('href')).toBe('tel:+18134862079')
+    })
+
+    it('keeps the Client Portal link in both menus', () => {
+      const wrapper = mountAt('/')
+      expect(wrapper.findAll('a[href="https://whiteboard.vp-associates.com"]')).toHaveLength(2)
+    })
+
+    it('marks and underlines only the current page, in both menus', () => {
+      const wrapper = mountAt('/services/structural-design')
+      const current = wrapper.findAll('a[aria-current="page"]')
+
+      expect(current.map(link => link.text())).toEqual(['Services', 'Services'])
+      for (const link of current) {
+        expect(link.classes()).toContain('aria-[current=page]:underline')
+      }
+    })
+  })
 })

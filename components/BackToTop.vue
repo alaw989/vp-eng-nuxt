@@ -36,11 +36,10 @@
           cy="12"
           r="10"
           fill="none"
-          stroke="#4ADE80"
           stroke-width="2.5"
           :stroke-dasharray="circumference"
           :stroke-dashoffset="dashOffset"
-          class="transition-all duration-150"
+          class="stroke-secondary-light transition-all duration-150"
         />
       </svg>
     </div>
