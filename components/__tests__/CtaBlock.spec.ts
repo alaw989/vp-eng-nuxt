@@ -64,6 +64,15 @@ describe('CtaBlock Component', () => {
     expect(['true', 'false']).toContain(drawing.attributes('data-play'))
   })
 
+  it('draws in by default and can show the drawing finished', () => {
+    const stubs = { ...globalStubs, BannerDrawing: { props: { finished: Boolean }, template: '<div data-testid="cta-drawing" :data-finished="String(finished)" />' } }
+    const finished = (props: Record<string, unknown>) => mount(CtaBlock, { props: { headline: 'Next', ...props }, global: { stubs } })
+      .find('[data-testid="cta-drawing"]').attributes('data-finished')
+
+    expect(finished({})).toBe('false')
+    expect(finished({ drawingFinished: true })).toBe('true')
+  })
+
   it('keeps the navy background', () => {
     const wrapper = mount(CtaBlock, {
       props: { headline: 'Test' },

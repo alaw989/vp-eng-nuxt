@@ -2,7 +2,7 @@
   <div
     ref="root"
     class="banner-drawing"
-    :class="{ 'is-paused': !play }"
+    :class="{ 'is-paused': !play, 'is-finished': finished }"
     :style="{ aspectRatio }"
     aria-hidden="true"
     v-html="markup"
@@ -36,11 +36,14 @@ const props = withDefaults(defineProps<{
   lazy?: boolean
   /** Hold the draw-in until this turns true (e.g. when scrolled into view) */
   play?: boolean
+  /** Show the drawing complete, with no draw-in */
+  finished?: boolean
 }>(), {
   liteSrc: '',
   aspectRatio: '1600 / 1154',
   lazy: false,
-  play: true
+  play: true,
+  finished: false
 })
 
 const markup = ref('')
@@ -97,14 +100,14 @@ onBeforeUnmount(() => observer?.disconnect())
 /* Draw from the ground up unless reduced motion is requested (that gets the
    finished drawing). Phones draw the lite version, so the repaint stays light. */
 @media (prefers-reduced-motion: no-preference) {
-  .banner-drawing :deep(path) {
+  .banner-drawing:where(:not(.is-finished)) :deep(path) {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation: banner-draw 1.7s cubic-bezier(0.45, 0, 0.2, 1) forwards;
     animation-delay: calc(var(--i, 0) * 120ms);
   }
 
-  .banner-drawing :deep(.hatch) {
+  .banner-drawing:where(:not(.is-finished)) :deep(.hatch) {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
     opacity: 0;
@@ -115,6 +118,11 @@ onBeforeUnmount(() => observer?.disconnect())
   .banner-drawing.is-paused :deep(path) {
     animation-play-state: paused;
   }
+}
+
+/* The grating layer as it looks once drawn */
+.banner-drawing.is-finished :deep(.hatch) {
+  opacity: 0.4;
 }
 
 @keyframes banner-draw {

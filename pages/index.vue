@@ -149,6 +149,7 @@
     <CtaBlock
       headline="Ready to Start Your Project?"
       subheadline="Contact us today to discuss your structural engineering needs"
+      drawing-finished
     />
   </div>
 </template>
