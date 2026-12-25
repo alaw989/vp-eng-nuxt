@@ -2,6 +2,7 @@
   <div>
     <!-- Page Banner -->
     <PageBanner
+      compact
       headline="Contact Us"
       subheadline="Get in touch with our team of experienced structural engineers"
       aria-label="Contact page banner"

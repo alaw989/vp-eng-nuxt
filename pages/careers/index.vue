@@ -2,6 +2,7 @@
   <div>
     <!-- Page Banner -->
     <PageBanner
+      compact
       headline="Careers"
       subheadline="Structural engineering and steel detailing in Tampa"
       background-image="/images/hero/uploads-2018-06-1920w.jpg"
@@ -46,7 +47,7 @@
     </AppSection>
 
     <!-- CTA Section -->
-    <CtaBlock headline="Questions about working with us?" />
+    <CtaBlock compact headline="Questions about working with us?" />
   </div>
 </template>
 

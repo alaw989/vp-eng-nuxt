@@ -30,12 +30,13 @@
 
       <!-- Page Header -->
       <PageBanner
+        compact
         :headline="projectTitle"
         :subheadline="projectExcerpt"
         drawing="none"
         aria-label="Project page banner"
       >
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-6 text-sm text-white/80">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm text-white/80">
           <NuxtLink
             to="/projects"
             class="inline-flex items-center gap-1 py-1 text-white hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
@@ -193,6 +194,7 @@
 
       <!-- Services CTA -->
       <CtaBlock
+        compact
         headline="Engineering Excellence for Every Project"
         primary-label="Get a Quote"
         secondary-label="Our Services"

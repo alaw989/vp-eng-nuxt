@@ -1,7 +1,8 @@
 <template>
   <section
     ref="bannerRef"
-    class="relative h-[50vh] min-h-[400px] overflow-hidden bg-primary-dark"
+    class="relative overflow-hidden bg-primary-dark"
+    :class="compact ? 'flex min-h-[17.5rem] flex-col justify-end' : 'h-[50vh] min-h-[400px]'"
     :aria-label="ariaLabel"
   >
     <!-- Background Image with parallax wrapper -->
@@ -49,7 +50,7 @@
     <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
 
     <!-- Banner Content -->
-    <div class="relative z-10 h-full flex items-end pb-12 md:pb-16">
+    <div class="relative z-10 flex items-end" :class="compact ? 'py-8' : 'h-full pb-12 md:pb-16'">
       <div class="container text-white">
         <div class="max-w-3xl border-l-2 border-secondary-light pl-6">
           <p
@@ -58,7 +59,8 @@
           >
             <slot name="eyebrow">{{ eyebrow }}</slot>
           </p>
-          <h1 class="banner-animate-headline text-4xl md:text-6xl font-display font-bold mb-4">
+          <h1 class="banner-animate-headline text-4xl md:text-6xl font-display font-bold"
+            :class="compact ? 'mb-2 break-words' : 'mb-4'">
             {{ headline }}
           </h1>
           <p
@@ -93,13 +95,16 @@ interface PageBannerProps {
   ariaLabel?: string
   /** Shop drawing behind a photo-less banner (see scripts/banner-drawing.py), or 'none' for the grid alone */
   drawing?: BannerDrawingName | 'none'
+  /** Short title band (280px, taller only if the text needs it), so content starts on the first screen */
+  compact?: boolean
 }
 
 const props = withDefaults(defineProps<PageBannerProps>(), {
   backgroundImage: '',
   backgroundAlt: 'Professional structural engineering background',
   ariaLabel: 'Page banner',
-  drawing: 'metso-iso'
+  drawing: 'metso-iso',
+  compact: false
 })
 
 // Parallax motion using VueUse (respect prefers-reduced-motion)

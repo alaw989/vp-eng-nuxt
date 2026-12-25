@@ -166,6 +166,7 @@
 
       <!-- CTA -->
       <CtaBlock
+        compact
         headline="Ready to Discuss Your Project?"
         :subheadline="`Our team is ready to provide expert ${serviceTitleInSentence} services`"
       />

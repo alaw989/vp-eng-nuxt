@@ -128,6 +128,7 @@
 
     <!-- CTA Section -->
     <CtaBlock
+      compact
       headline="Ready to Start Your Project?"
       subheadline="Contact us to discuss your structural engineering needs"
       primary-label="Get a Quote"

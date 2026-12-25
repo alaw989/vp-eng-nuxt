@@ -2,6 +2,7 @@
   <div>
     <!-- Page Header -->
     <PageBanner
+      compact
       eyebrow="Industrial · Commercial · Bridges"
       headline="Our Projects"
       subheadline="A portfolio of successful structural engineering projects"
@@ -221,6 +222,7 @@
 
     <!-- CTA Section -->
     <CtaBlock
+      compact
       headline="Start Your Project Today"
       subheadline="Let's add your project to our portfolio of successful engineering solutions"
     />
