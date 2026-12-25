@@ -3,7 +3,7 @@
     <div class="absolute inset-0 bg-blueprint bg-grid" aria-hidden="true" />
 
     <!-- One of VP's own shop drawings (RMS ISO, the braced frames), drawn in on
-         scroll. From xl it is larger than the band: it starts just right of the
+         scroll unless drawingFinished. From xl it is larger than the band: it starts just right of the
          text and the band crops what runs off the bottom and right, keeping the
          girder and bracing in view. -->
     <div class="container absolute inset-0 hidden lg:block pointer-events-none">
@@ -13,6 +13,7 @@
           aspect-ratio="1600 / 1252"
           lazy
           :play="isVisible"
+          :finished="drawingFinished"
           class="absolute top-1/2 -translate-y-1/2 right-0 h-[82%] max-w-full xl:max-w-none xl:right-auto xl:left-0 xl:translate-y-0 xl:top-[2%] xl:h-[100%] opacity-90"
         />
       </figure>
@@ -75,12 +76,15 @@ withDefaults(defineProps<{
   primaryTo?: string
   secondaryLabel?: string
   secondaryTo?: string
+  /** Show the drawing complete, for pages that already have their one effect */
+  drawingFinished?: boolean
 }>(), {
   subheadline: '',
   primaryLabel: 'Contact Us',
   primaryTo: '/contact',
   secondaryLabel: '',
-  secondaryTo: ''
+  secondaryTo: '',
+  drawingFinished: false
 })
 
 const phone = '(813) 486-2079'

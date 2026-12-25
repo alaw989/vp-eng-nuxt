@@ -8,12 +8,6 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import HeroStatic from '../HeroStatic.vue'
 
-// Mock @vueuse/core
-vi.mock('@vueuse/core', () => ({
-  useWindowScroll: () => ({ y: { value: 0 } }),
-  usePreferredReducedMotion: () => ref(false)
-}))
-
 // Mock vue-router
 vi.mock('vue-router', () => ({
   useRoute: () => ({ query: {} })
@@ -22,7 +16,10 @@ vi.mock('vue-router', () => ({
 describe('HeroStatic Component', () => {
   const globalStubs = {
     NuxtLink: { template: '<a><slot /></a>' },
-    NuxtImg: { template: '<img />' },
+    BannerDrawing: {
+      props: ['src', 'liteSrc', 'finished'],
+      template: '<div :data-src="src" :data-lite="liteSrc" />'
+    },
     Icon: { template: '<span />' }
   }
 
@@ -32,7 +29,7 @@ describe('HeroStatic Component', () => {
     })
 
     expect(wrapper.find('section').exists()).toBe(true)
-    expect(wrapper.find('section').classes()).toContain('h-[80vh]')
+    expect(wrapper.find('section').classes()).toContain('lg:min-h-[80vh]')
     expect(wrapper.find('section').classes()).toContain('min-h-[600px]')
   })
 
@@ -96,7 +93,7 @@ describe('HeroStatic Component', () => {
       global: { stubs: globalStubs }
     })
 
-    expect(wrapper.html()).toContain("Let's Talk")
+    expect(wrapper.html()).toContain('Send us your project')
   })
 
   it('renders custom CTA text', () => {
@@ -123,7 +120,7 @@ describe('HeroStatic Component', () => {
       global: { stubs: globalStubs }
     })
 
-    expect(wrapper.html()).not.toContain("Let's Talk")
+    expect(wrapper.html()).not.toContain('Send us your project')
   })
 
   it('has correct background color class', () => {
@@ -131,7 +128,7 @@ describe('HeroStatic Component', () => {
       global: { stubs: globalStubs }
     })
 
-    expect(wrapper.find('section').classes()).toContain('bg-neutral-900')
+    expect(wrapper.find('section').classes()).toContain('bg-primary-dark')
   })
 
   it('has correct aria-label', () => {
@@ -167,12 +164,12 @@ describe('HeroStatic Component', () => {
     expect(wrapper.html()).toContain('hero-animate-cta')
   })
 
-  it('has a flat overlay and no shimmer or gradient text', () => {
+  it('has a flat blueprint grid and no shimmer or gradient text', () => {
     const wrapper = mount(HeroStatic, {
       global: { stubs: globalStubs }
     })
 
-    expect(wrapper.html()).toContain('bg-primary-dark/80')
+    expect(wrapper.html()).toContain('bg-blueprint')
     expect(wrapper.html()).not.toContain('animate-shimmer')
     expect(wrapper.html()).not.toContain('bg-clip-text')
   })
@@ -185,6 +182,34 @@ describe('HeroStatic Component', () => {
 
     expect(wrapper.html()).toContain('btn-inverse')
     expect(wrapper.html()).not.toContain('from-secondary')
+  })
+
+  it('offers the drawings as a second route', () => {
+    const wrapper = mount(HeroStatic, {
+      global: { stubs: { ...globalStubs, NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } }
+    })
+
+    expect(wrapper.find('a[href="/contact"]').text()).toBe('Send us your project')
+    expect(wrapper.find('a[href="/projects"]').text()).toBe('See our drawings')
+  })
+
+  it("shows VP's own drawing, lighter on phones, and no photo", () => {
+    const wrapper = mount(HeroStatic, { global: { stubs: globalStubs } })
+    const drawing = wrapper.find('[data-testid="hero-drawing"]')
+
+    expect(drawing.attributes('data-src')).toBe('/images/drawings/metso-iso.svg')
+    expect(drawing.attributes('data-lite')).toBe('/images/drawings/metso-iso-lite.svg')
+    expect(wrapper.find('img').exists()).toBe(false)
+  })
+
+  it('does not listen for scrolling', () => {
+    const listen = vi.spyOn(window, 'addEventListener')
+    mount(HeroStatic, { global: { stubs: globalStubs } })
+
+    expect(listen.mock.calls.map(c => c[0])).not.toContain('scroll')
+    listen.mockRestore()
+    const source = readFileSync(resolve(__dirname, '../HeroStatic.vue'), 'utf8')
+    expect(source).not.toMatch(/useWindowScroll|useScroll|@scroll|'scroll'/)
   })
 
   it('renders the services and location eyebrow instead of a title block', () => {
