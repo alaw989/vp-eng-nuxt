@@ -48,6 +48,8 @@ To restore one, get the evidence, add a row above, and narrow the pattern in
 | "Fast Turnaround", "Fast turnaround times", "No red flags, no delays" | No source for speed or review outcomes | Is there a turnaround time you can commit to? |
 | "Cost Effective", "Cost-effective optimization" | No source for savings | Is there a documented example of a saving? |
 | "delivers superior structural engineering services" (project page CTA) | Unverifiable comparison | None |
+| "Trusted Structural Engineers", "Tampa Bay's trusted structural engineering firm for over 30 years" (home page, RSS feed) | No source for "trusted"; the firm dates from 2007 | None |
+| "successful" projects, "proven process", "expert" services | No source | Is there a project outcome a client would confirm? |
 | "countless multi-faceted design and construction projects which have met goals to reduce construction cost and time" (about) | No count or record of the outcomes | Which completed projects and results can you document? |
 | "Tampa Bay" and the current year on related-project cards when the CMS had none | Invented by the page | Fill in the location and year fields in WordPress |
 

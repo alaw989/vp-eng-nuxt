@@ -101,3 +101,12 @@ describe('service worker precache', () => {
     expect(await precached([...shell, ...onDemand])).toEqual(shell.sort())
   })
 })
+
+describe('new versions of the site', () => {
+  it('wait for the visitor instead of reloading an open page', () => {
+    const config = readFileSync(join(ROOT, 'nuxt.config.ts'), 'utf8')
+
+    expect(config).toContain("registerType: 'prompt'")
+    expect(config).not.toMatch(/skipWaiting:\s*true/)
+  })
+})

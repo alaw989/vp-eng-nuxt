@@ -316,7 +316,7 @@ function getStaticServices() {
       id: 2,
       title: { rendered: 'Concrete Design' },
       slug: 'concrete-design',
-      excerpt: { rendered: 'Expert concrete design following ACI guidelines.' },
+      excerpt: { rendered: 'Concrete design following ACI guidelines.' },
       content: { rendered: '<p>Concrete structural design services including...</p>' },
       services_meta: { icon: 'mdi:cube-outline' },
       featured_media: 0,

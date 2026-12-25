@@ -257,8 +257,9 @@ export default defineNuxtConfig({
 
   // PWA configuration for offline support and install prompts
   pwa: {
-    // New deploys take over on the next visit instead of waiting for every tab to close
-    registerType: 'autoUpdate',
+    // PwaReloadPrompt asks before loading a new deploy: reloading an open page
+    // by itself would wipe a half-written contact form
+    registerType: 'prompt',
     // Register web manifest in route rules
     registerWebManifestInRouteRules: true,
     // Enable install prompt interception
@@ -290,7 +291,7 @@ export default defineNuxtConfig({
     },
     // Workbox configuration for service worker
     workbox: {
-      skipWaiting: true,
+      // No skipWaiting: a new version waits until the visitor accepts it
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // The Nuxt PWA module defaults this to "/" (SPA fallback), which would

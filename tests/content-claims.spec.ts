@@ -60,7 +60,9 @@ const unsupported: Array<[string, RegExp]> = [
   // Portfolio drawings show sites in other states
   ['portfolio location', /across Tampa Bay/i],
   // Nothing shows who trusts the firm, how fast it works or what it saves
-  ['client trust', /trusted by architects/i],
+  ['client trust', /trusted by architects|trusted structural engineer/i],
+  ['project outcomes', /successful (structural )?engineering|proven process/i],
+  ['expert services', /\bexpert (\$\{|structural|steel|concrete|masonry|foundation|wood)/i],
   ['speed', /fast turnaround/i],
   ['cost saving', /cost[- ]effective/i],
   ['review outcome', /no red flags|no delays/i],

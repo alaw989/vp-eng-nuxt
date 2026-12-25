@@ -7,8 +7,11 @@ const showUpdatePrompt = computed(() => {
   return needRefresh === true
 })
 
-// Update service worker and reload page
+// Update service worker and reload page. The PWA plugin only reloads pages that
+// already had a service worker when they opened, so on a first visit the button
+// would do nothing; reload here once the new version takes over.
 async function updateApp() {
+  navigator.serviceWorker?.addEventListener('controllerchange', () => window.location.reload(), { once: true })
   await $pwa?.updateServiceWorker(true)
 }
 
@@ -52,7 +55,7 @@ function closePrompt() {
                 Update Available
               </h3>
               <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                New content is available. Click reload to get the latest version.
+                A newer version of this site is ready. Reloading clears anything typed into a form, so send it first.
               </p>
             </div>
 

@@ -107,8 +107,8 @@ describe('PwaReloadPrompt Component', () => {
     })
 
     it('has update description text', () => {
-      const description = 'New content is available. Click reload to get the latest version.'
-      expect(description).toContain('New content is available')
+      const description = 'A newer version of this site is ready.'
+      expect(description).toContain('A newer version')
     })
 
     it('has "Reload" button text', () => {
@@ -341,13 +341,28 @@ describe('PwaReloadPrompt mounted', () => {
     await nextTick()
 
     expect(wrapper.get('[role="alert"]').text()).toContain('Update Available')
-    expect(wrapper.text()).toContain('New content is available. Click reload to get the latest version.')
+    expect(wrapper.text()).toContain('A newer version of this site is ready.')
   })
 
   it('reloads into the new version', async () => {
     const { $pwa, wrapper } = mountWith({ needRefresh: true })
     await button(wrapper, 'Reload').trigger('click')
     expect($pwa.updateServiceWorker).toHaveBeenCalledWith(true)
+  })
+
+  it('reloads the page itself when the new version takes over, as on a first visit', async () => {
+    const serviceWorker = new EventTarget()
+    const reload = vi.fn()
+    vi.stubGlobal('navigator', { serviceWorker })
+    vi.stubGlobal('location', { reload })
+    const { wrapper } = mountWith({ needRefresh: true })
+
+    serviceWorker.dispatchEvent(new Event('controllerchange'))
+    expect(reload).not.toHaveBeenCalled()
+
+    await button(wrapper, 'Reload').trigger('click')
+    serviceWorker.dispatchEvent(new Event('controllerchange'))
+    expect(reload).toHaveBeenCalledTimes(1)
   })
 
   it('can be put off with Later or Close', async () => {

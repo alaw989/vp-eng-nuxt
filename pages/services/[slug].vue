@@ -108,7 +108,7 @@
       <AppSection :bg-color="sectionTones.process" animate-on-scroll>
         <SectionHeading
           title="How This Service Works"
-          lede="Our proven process from consultation to support"
+          lede="Our process from consultation to support"
         />
 
         <ProcessSteps :steps="processSteps" />
@@ -168,7 +168,7 @@
       <CtaBlock
         compact
         headline="Ready to Start Your Project?"
-        :subheadline="`Our team is ready to provide expert ${serviceTitleInSentence} services`"
+        :subheadline="`Our team is ready to provide ${serviceTitleInSentence} services`"
       />
     </template>
   </div>

@@ -8,7 +8,7 @@
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
           <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-6">
-            Trusted Structural Engineers in Tampa Bay
+            Structural Engineers in Tampa Bay
           </h2>
           <p class="text-lg text-neutral-600 mb-6">
             VP &amp; Associates is a Tampa structural engineering and steel detailing firm. Our engineers and detailers bring over 30 years of combined experience to steel, concrete, masonry and wood structures.
@@ -84,7 +84,7 @@
     <AppSection bg-color="neutral" animate-on-scroll stagger-children>
       <SectionHeading
         title="Featured Projects"
-        lede="Explore our portfolio of successful engineering projects"
+        lede="A selection of projects from our portfolio"
         dark
       />
 

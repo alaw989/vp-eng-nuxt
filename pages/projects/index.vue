@@ -5,7 +5,7 @@
       compact
       eyebrow="Industrial · Commercial · Bridges"
       headline="Our Projects"
-      subheadline="A portfolio of successful structural engineering projects"
+      subheadline="A portfolio of structural engineering projects"
       aria-label="Projects page banner"
     />
 
@@ -224,7 +224,7 @@
     <CtaBlock
       compact
       headline="Ready to Start Your Project?"
-      subheadline="Let's add your project to our portfolio of successful engineering solutions"
+      subheadline="Tell us what you're building and what you need engineered"
     />
   </div>
 </template>
@@ -607,7 +607,7 @@ useJsonld({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'VP Associates Structural Engineering Projects',
-  description: 'Portfolio of successful engineering projects',
+  description: 'Portfolio of structural engineering projects',
   itemListElement: filteredProjects.value.map((project, index) => ({
     '@type': 'ListItem',
     position: index + 1,
