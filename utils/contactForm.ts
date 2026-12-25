@@ -15,6 +15,8 @@ export interface ContactFormInput {
   message: string
   // Honeypot: hidden from people, filled in by bots
   website?: string
+  // Cloudflare Turnstile token, when the bot check is on
+  botCheckToken?: string
 }
 
 export interface ContactSubmitResult {
@@ -40,6 +42,7 @@ export function contactPayload(input: ContactFormInput): Record<string, string> 
   if (input.phone?.trim()) payload.phone = input.phone.trim()
   if (input.service?.trim()) payload.service = input.service.trim()
   if (input.website?.trim()) payload.website = input.website.trim()
+  if (input.botCheckToken) payload['cf-turnstile-response'] = input.botCheckToken
   return payload
 }
 

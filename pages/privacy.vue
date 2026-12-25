@@ -69,6 +69,7 @@
               <p class="text-neutral-700 mb-4">We do not sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:</p>
               <ul class="list-disc pl-6 text-neutral-700 space-y-2">
                 <li><strong>Service Providers:</strong> With trusted third parties who assist us in operating our website and conducting our business.</li>
+                <li v-if="$config.public.turnstileSiteKey"><strong>Spam Protection:</strong> When you fill out our contact form, Cloudflare Turnstile checks that you are not a bot. Cloudflare receives your IP address and technical details about your browser, but not your message.</li>
                 <li><strong>Legal Requirements:</strong> When we believe disclosure is required by law or to protect our rights, property, or safety.</li>
                 <li><strong>Business Transfers:</strong> In connection with any merger, sale of company assets, or acquisition of all or a portion of our business.</li>
               </ul>

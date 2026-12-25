@@ -141,9 +141,8 @@
                  fields that aren't rendered, but fill visually hidden ones, so
                  this one catches them. The server saves a filled one; it emails
                  nobody when the message has no words (the bot's bare number),
-                 otherwise it sends it to the copy address only, marked
-                 "[Possible spam]", so a real person caught by it still gets
-                 through. -->
+                 otherwise it goes in the daily summary of possible spam, so a
+                 real person caught by it is still seen. -->
             <div class="sr-only" aria-hidden="true">
               <label for="website">Website (leave blank)</label>
               <input
@@ -204,6 +203,8 @@
                 {{ errors.message }}
               </p>
             </div>
+
+            <ContactBotCheck v-if="turnstileSiteKey" ref="botCheck" :site-key="turnstileSiteKey" />
 
             <button
               type="submit"
@@ -392,7 +393,8 @@ const { errors, touched, validateField, validateForm, clearErrors } = useFormVal
   }
 })
 
-const { contactEndpoint } = useRuntimeConfig().public
+const { contactEndpoint, turnstileSiteKey } = useRuntimeConfig().public
+const botCheck = ref<{ getToken: () => Promise<string>, reset: () => void } | null>(null)
 
 const handleSubmit = async () => {
   submitMessage.value = ''
@@ -405,7 +407,9 @@ const handleSubmit = async () => {
 
   isSubmitting.value = true
 
-  const result = await submitContactForm(contactEndpoint, form)
+  const botCheckToken = await botCheck.value?.getToken()
+  const result = await submitContactForm(contactEndpoint, { ...form, botCheckToken })
+  botCheck.value?.reset()
   isSubmitting.value = false
   submitSuccess.value = result.ok
   submitMessage.value = result.message

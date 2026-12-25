@@ -242,6 +242,8 @@ export default defineNuxtConfig({
       gaMeasurementId: process.env.NUXT_PUBLIC_GA_MEASUREMENT_ID || '',
       // nginx forwards this to the whiteboard's Laravel app (the production site has no server runtime)
       contactEndpoint: process.env.NUXT_PUBLIC_CONTACT_ENDPOINT || '/api/contact',
+      // Cloudflare Turnstile on the contact form; without a key there is no bot check
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
     },
   },
 

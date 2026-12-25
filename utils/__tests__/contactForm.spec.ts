@@ -27,6 +27,11 @@ function jsonResponse(status: number, body: unknown) {
 }
 
 describe('contactPayload', () => {
+  it('sends the bot check token only when there is one', () => {
+    expect(contactPayload({ ...input, botCheckToken: 'token' })).toHaveProperty('cf-turnstile-response', 'token')
+    expect(contactPayload({ ...input, botCheckToken: '' })).not.toHaveProperty('cf-turnstile-response')
+  })
+
   it('sends the trimmed form fields', () => {
     expect(contactPayload(input)).toEqual({
       firstName: 'Jane',
