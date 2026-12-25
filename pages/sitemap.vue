@@ -246,6 +246,10 @@ const services = computed(() => {
 const pending = ref(false)
 
 const projectsResult = await useInternalProjects()
+// Stop the build rather than publish a sitemap with no projects
+if (import.meta.prerender && (projectsResult.error || projectsResult.projects.length === 0)) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 const projects = computed(() => {
   const rawProjects = projectsResult.projects || []
   return rawProjects.map((p: any) => ({

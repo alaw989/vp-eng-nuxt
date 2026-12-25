@@ -2,11 +2,14 @@
  * Tests for CtaBlock component
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import CtaBlock from '../CtaBlock.vue'
+
+// A stand-in number, so the tests show the block reads the shared one
+vi.mock('~/utils/contact', () => ({ PHONE: 'shared number', PHONE_HREF: 'shared-href' }))
 
 const globalStubs = {
   NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
@@ -29,7 +32,7 @@ describe('CtaBlock Component', () => {
       props: { headline: 'Test' },
       global: { stubs: globalStubs }
     })
-    expect(wrapper.find('a[href="tel:+18134862079"]').exists()).toBe(true)
+    expect(wrapper.get('a[href="tel:shared-href"]').text()).toBe('shared number')
     expect(wrapper.find('a[href="mailto:info@vp-associates.com"]').exists()).toBe(true)
   })
 
@@ -39,7 +42,7 @@ describe('CtaBlock Component', () => {
       global: { stubs: globalStubs }
     })
     expect(wrapper.find('a[href="/services"]').text()).toContain('Our Services')
-    expect(wrapper.find('a[href="tel:+18134862079"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="tel:shared-href"]').exists()).toBe(false)
   })
 
   it('hides the decorative drawing from assistive technology', () => {
@@ -84,7 +87,7 @@ describe('CtaBlock Component', () => {
     expect(wrapper.html()).not.toContain('min-h-')
     expect(wrapper.text()).toContain('Next step')
     expect(wrapper.text()).toContain('Talk to us')
-    for (const href of ['/contact', 'tel:+18134862079', 'mailto:info@vp-associates.com']) {
+    for (const href of ['/contact', 'tel:shared-href', 'mailto:info@vp-associates.com']) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true)
     }
   })

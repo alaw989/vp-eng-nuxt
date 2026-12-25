@@ -1,7 +1,8 @@
 /**
  * Internal API Composables
  * Uses internal server routes to proxy WordPress API requests
- * Falls back to static data when WordPress API is unavailable
+ * When the WordPress API is unavailable, services fall back to static data;
+ * projects, team and testimonials come back empty rather than invented
  */
 
 export interface APIService {
@@ -116,7 +117,7 @@ export async function useInternalService(slug: string) {
 }
 
 /**
- * Fetch all projects with fallback to static data
+ * Fetch all projects; an empty list and the error when the read fails
  */
 export async function useInternalProjects(page = 1, perPage = 12, category?: string) {
   try {
@@ -146,10 +147,9 @@ export async function useInternalProjects(page = 1, perPage = 12, category?: str
       useStatic: false,
     }
   } catch (e: any) {
-    console.warn('Failed to fetch projects from API, using static data:', e.message)
-    const staticProjects = getStaticProjects()
+    console.warn('Failed to fetch projects from API:', e.message)
     return {
-      projects: staticProjects,
+      projects: [],
       error: e,
       useStatic: true,
     }
@@ -157,7 +157,7 @@ export async function useInternalProjects(page = 1, perPage = 12, category?: str
 }
 
 /**
- * Fetch single project by slug with fallback
+ * Fetch single project by slug; null and the error when the read fails
  */
 export async function useInternalProject(slug: string) {
   try {
@@ -178,11 +178,9 @@ export async function useInternalProject(slug: string) {
       useStatic: false,
     }
   } catch (e: any) {
-    console.warn(`Failed to fetch project "${slug}" from API, using static data:`, e.message)
-    const staticProjects = getStaticProjects()
-    const project = staticProjects.find((p: any) => p.slug === slug) || null
+    console.warn(`Failed to fetch project "${slug}" from API:`, e.message)
     return {
-      project,
+      project: null,
       error: e,
       useStatic: true,
     }
@@ -190,7 +188,7 @@ export async function useInternalProject(slug: string) {
 }
 
 /**
- * Fetch featured projects with fallback
+ * Fetch featured projects; an empty list and the error when the read fails
  */
 export async function useInternalFeaturedProjects() {
   try {
@@ -211,10 +209,9 @@ export async function useInternalFeaturedProjects() {
       useStatic: false,
     }
   } catch (e: any) {
-    console.warn('Failed to fetch featured projects from API, using static data:', e.message)
-    const staticProjects = getStaticProjects().filter((p: any) => p.featured)
+    console.warn('Failed to fetch featured projects from API:', e.message)
     return {
-      featuredProjects: staticProjects,
+      featuredProjects: [],
       error: e,
       useStatic: true,
     }
@@ -399,107 +396,6 @@ function getStaticServices() {
       excerpt: { rendered: 'Professional steel detailing using SDS2 and BIM.' },
       content: { rendered: '<p>Steel detailing services including...</p>' },
       services_meta: { icon: 'mdi:file-document-outline' },
-      featured_media: 0,
-      _embedded: {},
-    },
-  ]
-}
-
-function getStaticProjects() {
-  return [
-    {
-      id: 1,
-      title: { rendered: 'Tampa High-Rise Tower' },
-      slug: 'tampa-high-rise-tower',
-      excerpt: { rendered: '20-story mixed-use development in downtown Tampa.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'Tampa, FL',
-        year: '2023',
-        square_footage: '250,000 sq ft',
-        category: 'Commercial',
-        featured: true,
-      },
-      featured_media: 0,
-      _embedded: {},
-    },
-    {
-      id: 2,
-      title: { rendered: 'St. Petersburg Marina' },
-      slug: 'st-petersburg-marina',
-      excerpt: { rendered: 'Marine facility with structural seawall protection.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'St. Petersburg, FL',
-        year: '2022',
-        square_footage: '50,000 sq ft',
-        category: 'Marine',
-        featured: true,
-      },
-      featured_media: 0,
-      _embedded: {},
-    },
-    {
-      id: 3,
-      title: { rendered: 'Clearwater Office Complex' },
-      slug: 'clearwater-office-complex',
-      excerpt: { rendered: 'Multi-building office campus with steel construction.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'Clearwater, FL',
-        year: '2023',
-        square_footage: '180,000 sq ft',
-        category: 'Commercial',
-        featured: true,
-      },
-      featured_media: 0,
-      _embedded: {},
-    },
-    {
-      id: 4,
-      title: { rendered: 'Residential Condominiums' },
-      slug: 'residential-condominiums',
-      excerpt: { rendered: 'Luxury waterfront condominium development.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'Tampa Bay, FL',
-        year: '2022',
-        square_footage: '120,000 sq ft',
-        category: 'Residential',
-        featured: false,
-      },
-      featured_media: 0,
-      _embedded: {},
-    },
-    {
-      id: 5,
-      title: { rendered: 'Retail Shopping Center' },
-      slug: 'retail-shopping-center',
-      excerpt: { rendered: 'Big-box retail center with masonry construction.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'Tampa, FL',
-        year: '2021',
-        square_footage: '85,000 sq ft',
-        category: 'Retail',
-        featured: false,
-      },
-      featured_media: 0,
-      _embedded: {},
-    },
-    {
-      id: 6,
-      title: { rendered: 'Educational Facility' },
-      slug: 'educational-facility',
-      excerpt: { rendered: 'K-12 school with multi-story classroom buildings.' },
-      content: { rendered: '<p>Project details...</p>' },
-      project_meta: {
-        location: 'Hillsborough County, FL',
-        year: '2023',
-        square_footage: '95,000 sq ft',
-        category: 'Educational',
-        featured: true,
-      },
       featured_media: 0,
       _embedded: {},
     },

@@ -7,6 +7,9 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import AppHeader from '../AppHeader.vue'
 
+// A stand-in number, so the tests show the header reads the shared one
+vi.mock('~/utils/contact', () => ({ PHONE: 'shared number', PHONE_HREF: 'shared-href' }))
+
 // Mock Nuxt components and composables
 const mockRoute = ref({ path: '/' })
 vi.mock('#app', () => ({
@@ -960,14 +963,33 @@ describe('AppHeader Component', () => {
       const desktop = wrapper.find('nav[aria-label="Main navigation"] a[href^="tel:"]')
       const first = wrapper.find('nav[aria-label="Mobile navigation"] a')
 
-      expect(desktop.attributes('href')).toBe('tel:+18134862079')
-      expect(desktop.text()).toBe('(813) 486-2079')
-      expect(first.attributes('href')).toBe('tel:+18134862079')
+      expect(desktop.attributes('href')).toBe('tel:shared-href')
+      expect(desktop.text()).toBe('shared number')
+      expect(first.attributes('href')).toBe('tel:shared-href')
+      expect(first.text()).toBe('shared number')
     })
 
     it('keeps the Client Portal link in both menus', () => {
       const wrapper = mountAt('/')
       expect(wrapper.findAll('a[href="https://whiteboard.vp-associates.com"]')).toHaveLength(2)
+    })
+
+    it('gives the page links of each menu one shared class list', () => {
+      const wrapper = mountAt('/')
+      const classesOf = (nav: string, hrefs: string[]) => hrefs.map(href =>
+        wrapper.get(`nav[aria-label="${nav}"] a[href="${href}"]`).classes().sort().join(' '))
+      const pages = ['/', '/about', '/services', '/projects', '/careers']
+
+      expect(new Set(classesOf('Main navigation', pages)).size).toBe(1)
+      expect(new Set(classesOf('Mobile navigation', pages)).size).toBe(1)
+    })
+
+    it('gives Client Portal no current-page underline, but keeps the menu row style', () => {
+      const wrapper = mountAt('/')
+      const portal = wrapper.get('nav[aria-label="Mobile navigation"] a[href^="https://whiteboard"]')
+
+      expect(portal.classes()).not.toContain('aria-[current=page]:underline')
+      expect(portal.classes()).toEqual(expect.arrayContaining(['flex', 'px-4', 'py-3', 'text-neutral-700']))
     })
 
     it('marks and underlines only the current page, in both menus', () => {
