@@ -2,8 +2,9 @@
  * Tests for PwaReloadPrompt component
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick, reactive } from 'vue'
 import PwaReloadPrompt from '../PwaReloadPrompt.vue'
 
 describe('PwaReloadPrompt Component', () => {
@@ -15,7 +16,6 @@ describe('PwaReloadPrompt Component', () => {
     // Create fresh mock for each test
     mockPwa = {
       needRefresh: false,
-      offlineReady: false,
       updateServiceWorker: vi.fn(),
       cancelPrompt: vi.fn()
     }
@@ -45,26 +45,6 @@ describe('PwaReloadPrompt Component', () => {
       mockPwa.needRefresh = undefined
       const showUpdatePrompt = mockPwa.needRefresh === true
       expect(showUpdatePrompt).toBe(false)
-    })
-  })
-
-  describe('showOfflinePrompt computed property', () => {
-    it('should return true when offlineReady is true', () => {
-      mockPwa.offlineReady = true
-      const showOfflinePrompt = mockPwa.offlineReady === true
-      expect(showOfflinePrompt).toBe(true)
-    })
-
-    it('should return false when offlineReady is false', () => {
-      mockPwa.offlineReady = false
-      const showOfflinePrompt = mockPwa.offlineReady === true
-      expect(showOfflinePrompt).toBe(false)
-    })
-
-    it('should return false when offlineReady is undefined', () => {
-      mockPwa.offlineReady = undefined
-      const showOfflinePrompt = mockPwa.offlineReady === true
-      expect(showOfflinePrompt).toBe(false)
     })
   })
 
@@ -152,45 +132,8 @@ describe('PwaReloadPrompt Component', () => {
     })
   })
 
-  describe('Offline ready prompt structure', () => {
-    it('has check-circle icon with name="mdi:check-circle"', () => {
-      const iconName = 'mdi:check-circle'
-      expect(iconName).toBe('mdi:check-circle')
-    })
-
-    it('has "App Ready to Work Offline" title', () => {
-      const title = 'App Ready to Work Offline'
-      expect(title).toBe('App Ready to Work Offline')
-    })
-
-    it('has offline ready description text', () => {
-      const description = 'You can now use this app even without an internet connection.'
-      expect(description).toContain('without an internet connection')
-    })
-
-    it('has "Got it" button text', () => {
-      const text = 'Got it'
-      expect(text).toBe('Got it')
-    })
-
-    it('has role="status" for offline ready prompt', () => {
-      const role = 'status'
-      expect(role).toBe('status')
-    })
-
-    it('has green color for offline ready icon', () => {
-      const iconColor = 'text-green-500'
-      expect(iconColor).toBe('text-green-500')
-    })
-
-    it('has green background for "Got it" button', () => {
-      const buttonColor = 'bg-green-600'
-      expect(buttonColor).toBe('bg-green-600')
-    })
-  })
-
   describe('Accessibility', () => {
-    it('has aria-live="polite" for both prompts', () => {
+    it('has aria-live="polite" for the prompt', () => {
       const ariaLive = 'polite'
       expect(ariaLive).toBe('polite')
     })
@@ -321,12 +264,6 @@ describe('PwaReloadPrompt Component', () => {
       expect(showUpdatePrompt).toBe(false)
     })
 
-    it('handles $pwa.offlineReady being undefined', () => {
-      const $pwa = { offlineReady: undefined }
-      const showOfflinePrompt = $pwa?.offlineReady === true
-      expect(showOfflinePrompt).toBe(false)
-    })
-
     it('handles updateServiceWorker being undefined', async () => {
       const $pwa = { updateServiceWorker: undefined }
       // When updateServiceWorker is undefined, optional chaining returns undefined
@@ -354,16 +291,6 @@ describe('PwaReloadPrompt Component', () => {
       showUpdatePrompt = mockPwa.needRefresh === true
       expect(showUpdatePrompt).toBe(true)
     })
-
-    it('showOfflinePrompt changes when offlineReady changes', () => {
-      mockPwa.offlineReady = false
-      let showOfflinePrompt = mockPwa.offlineReady === true
-      expect(showOfflinePrompt).toBe(false)
-
-      mockPwa.offlineReady = true
-      showOfflinePrompt = mockPwa.offlineReady === true
-      expect(showOfflinePrompt).toBe(true)
-    })
   })
 })
 
@@ -374,7 +301,7 @@ describe('PwaReloadPrompt reduced motion', () => {
       global: { stubs: { transition: { template: '<div class="t"><slot /></div>' } } }
     })
     const transitions = wrapper.findAll('.t')
-    expect(transitions).toHaveLength(2)
+    expect(transitions).toHaveLength(1)
     for (const t of transitions) {
       for (const attr of ['enter-from-class', 'leave-to-class']) {
         const classes = t.attributes(attr)!.split(' ')
@@ -383,5 +310,50 @@ describe('PwaReloadPrompt reduced motion', () => {
       }
     }
     vi.unstubAllGlobals()
+  })
+})
+
+describe('PwaReloadPrompt mounted', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const mountWith = (state: { needRefresh?: boolean, offlineReady?: boolean }) => {
+    const $pwa = reactive({ needRefresh: false, updateServiceWorker: vi.fn(), cancelPrompt: vi.fn(), ...state })
+    vi.stubGlobal('useNuxtApp', () => ({ $pwa }))
+    return { $pwa, wrapper: mount(PwaReloadPrompt) }
+  }
+
+  const button = (wrapper: ReturnType<typeof mount>, label: string) =>
+    wrapper.findAll('button').find(b => b.text() === label)!
+
+  it('shows nothing when the app becomes ready to work offline', () => {
+    const { wrapper } = mountWith({ offlineReady: true })
+    expect(wrapper.find('[role]').exists()).toBe(false)
+    expect(wrapper.text()).toBe('')
+  })
+
+  it('offers the new version once one is waiting', async () => {
+    const { $pwa, wrapper } = mountWith({})
+    expect(wrapper.text()).toBe('')
+
+    $pwa.needRefresh = true
+    await nextTick()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Update Available')
+    expect(wrapper.text()).toContain('New content is available. Click reload to get the latest version.')
+  })
+
+  it('reloads into the new version', async () => {
+    const { $pwa, wrapper } = mountWith({ needRefresh: true })
+    await button(wrapper, 'Reload').trigger('click')
+    expect($pwa.updateServiceWorker).toHaveBeenCalledWith(true)
+  })
+
+  it('can be put off with Later or Close', async () => {
+    const { $pwa, wrapper } = mountWith({ needRefresh: true })
+    await button(wrapper, 'Later').trigger('click')
+    await wrapper.get('button[aria-label="Close"]').trigger('click')
+    expect($pwa.cancelPrompt).toHaveBeenCalledTimes(2)
   })
 })
