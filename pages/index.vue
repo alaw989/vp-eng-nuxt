@@ -88,9 +88,10 @@
         dark
       />
 
-      <!-- Projects Grid with staggered animation. Three cards, so tablets
-           use three columns too rather than leaving one alone on a row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 stagger-children">
+      <!-- Projects Grid with staggered animation. As many columns as cards
+           (up to three) from tablet width, so no row is left part empty; fewer
+           than three are capped so they don't grow huge -->
+      <div :class="['grid grid-cols-1 gap-8 mb-12 stagger-children', featuredColumns]">
         <ProjectCard
           v-for="(project, index) in featuredProjects"
           :key="project.slug"
@@ -102,7 +103,9 @@
           :year="project.year"
           :image="project.image"
           :image-srcset="project.imageSrcset"
-          image-sizes="(min-width: 1280px) 384px, (min-width: 1024px) calc(33.3vw - 43px), (min-width: 768px) calc(33.3vw - 37px), calc(100vw - 32px)"
+          :image-sizes="featuredProjects.length < 3
+            ? '(min-width: 768px) 896px, calc(200vw - 64px)'
+            : '(min-width: 1280px) 768px, (min-width: 1024px) calc(66.6vw - 86px), (min-width: 768px) calc(66.6vw - 74px), calc(200vw - 64px)'"
           :dark-mode="true"
           class="stagger-item"
           :style="{ animationDelay: `${index * 100}ms` }"
@@ -238,50 +241,7 @@ const projectIcons: Record<string, string> = {
   'Institutional': 'mdi:school',
 }
 
-// Project image mapping - using hero images as fallbacks
-const projectImageMap: Record<string, string> = {
-  'steel-connect': '/images/hero/construction-steel-beams-1920w.jpg',
-  'crane-lift': '/images/hero/crane-building-1920w.jpg',
-  'cad-drawing': '/images/hero/construction-structural-1920w.jpg',
-  'shallowdeepfoundationdesign10': '/images/hero/construction-concrete-1920w.jpg',
-  'lowrise': '/images/hero/construction-building-frame-1920w.jpg',
-  'inspection-services': '/images/hero/construction-site-1920w.jpg',
-  'shopdrawing': '/images/hero/construction-steel-structure-1920w.jpg',
-}
-
-// Helper function to find matching image by title/category (fallback only)
-const findProjectImage = (title: string, category: string): string => {
-  const titleLower = title.toLowerCase()
-  const categoryLower = category.toLowerCase()
-
-  // Try category-based matching
-  if (categoryLower.includes('marine') || titleLower.includes('marine')) {
-    return projectImageMap['crane-lift'] || '/images/hero/crane-building-1920w.jpg'
-  }
-  if (categoryLower.includes('commercial') || titleLower.includes('commercial')) {
-    return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-  }
-  if (categoryLower.includes('residential') || titleLower.includes('residential')) {
-    return projectImageMap['lowrise'] || '/images/hero/construction-building-frame-1920w.jpg'
-  }
-  if (categoryLower.includes('structural') || titleLower.includes('steel') || titleLower.includes('steel connection')) {
-    return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-  }
-  if (categoryLower.includes('foundation') || titleLower.includes('foundation')) {
-    return projectImageMap['shallowdeepfoundationdesign10'] || '/images/hero/construction-concrete-1920w.jpg'
-  }
-  if (categoryLower.includes('inspection') || titleLower.includes('inspection')) {
-    return projectImageMap['inspection-services'] || '/images/hero/construction-site-1920w.jpg'
-  }
-  if (categoryLower.includes('detailing') || titleLower.includes('shop') || titleLower.includes('drawing')) {
-    return projectImageMap['cad-drawing'] || '/images/hero/construction-structural-1920w.jpg'
-  }
-
-  // Fallback to first available image
-  return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-}
-
-// Helper function to get project image from API data or fallback
+// The project's own image, or '' so the card shows its placeholder
 const getProjectImage = (project: any): string => {
   // First try: PDF preview thumbnail (featured media is the PDF itself and _embed of it is forbidden)
   const pdfPreview = project.project_pdfs_resolved?.[0]?.thumbnail
@@ -291,7 +251,7 @@ const getProjectImage = (project: any): string => {
 
   // Second try: images array from API
   if (project.images && Array.isArray(project.images) && project.images.length > 0) {
-    return project.images[0].url || project.images[0] || '/images/hero/construction-steel-beams-1920w.jpg'
+    return project.images[0].url || project.images[0] || ''
   }
 
   // Third try: featured media from _embedded (only when it's a real image)
@@ -301,8 +261,7 @@ const getProjectImage = (project: any): string => {
     return featuredUrl
   }
 
-  // Fallback to category-based image matching
-  return findProjectImage(project.title?.rendered || '', project.custom_fields?.project_category || '')
+  return ''
 }
 
 // Card sizes WordPress made for the PDF preview (480/768/1024px), when that's the image used
@@ -357,10 +316,13 @@ const featuredProjects = computed(() => {
     category: slide.category,
     location: slide.location,
     year: slide.year,
-    image: slide.image || findProjectImage(slide.title, slide.category),
-    imageSrcset: slide.image ? slide.imageSrcset : '',
+    image: slide.image,
+    imageSrcset: slide.imageSrcset,
   }))
 })
+
+const featuredColumns = computed(() =>
+  ['', 'md:max-w-md', 'md:grid-cols-2 md:max-w-4xl'][featuredProjects.value.length] ?? 'md:grid-cols-3')
 
 // Fetch testimonials from API
 const { data: testimonialsResponse } = await useFetch('/api/testimonials')

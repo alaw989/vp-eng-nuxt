@@ -18,14 +18,17 @@
       viewMode === 'list' ? 'md:w-1/3 md:flex-shrink-0 aspect-video md:aspect-auto' : 'aspect-[4/3]'
     ]">
       <!-- WordPress PDF previews come with card sizes (480/768/1024px) for the
-           browser to choose from; other images go through NuxtImg -->
+           browser to choose from; other images go through NuxtImg. A whole sheet
+           shrunk to a card can't be read, so previews are cropped to half its
+           width and height, up and left of centre: clear of the title block
+           and the bill of material -->
       <img
         v-if="image && imageSrcset"
         :src="image"
         :srcset="imageSrcset"
-        :sizes="viewMode === 'list' ? '(min-width: 768px) 33vw, 100vw' : imageSizes"
+        :sizes="viewMode === 'list' ? '(min-width: 768px) 66vw, 200vw' : imageSizes"
         alt=""
-        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none"
+        class="w-full h-full object-cover scale-[2] origin-[20%_30%] motion-safe:group-hover:scale-[2.1] transition-transform duration-500 motion-reduce:transition-none"
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="priority ? 'high' : 'auto'"
         decoding="async"
@@ -36,7 +39,7 @@
         v-else-if="image"
         :src="image"
         alt=""
-        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none"
+        class="w-full h-full object-cover motion-safe:group-hover:scale-105 transition-transform duration-500 motion-reduce:transition-none"
         format="webp"
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="priority ? 'high' : 'auto'"
@@ -44,7 +47,7 @@
         :height="600"
         :placeholder="!priority"
       />
-      <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary-dark/20" aria-hidden="true">
+      <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary-dark/20" aria-hidden="true">
         <Icon name="mdi:building" class="w-16 h-16 text-primary/40" aria-hidden="true" />
       </div>
     </div>
@@ -54,7 +57,7 @@
       'flex flex-col',
       viewMode === 'list' ? 'p-6 md:w-2/3' : 'p-6'
     ]">
-      <div v-if="category" :class="[
+      <div v-if="category && category !== CATCH_ALL" :class="[
         'inline-block px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.2em] rounded-sm mb-3 self-start',
         darkMode
           ? 'text-neutral-200 bg-white/10'
@@ -78,17 +81,17 @@
       </p>
 
       <!-- Project Meta -->
-      <div v-if="location || year" :class="[
+      <div v-if="location || shownYear" :class="[
         'flex items-center gap-4 text-sm mt-auto',
-        darkMode ? 'text-neutral-500' : 'text-neutral-500'
+        darkMode ? 'text-neutral-400' : 'text-neutral-500'
       ]">
         <span v-if="location" class="flex items-center gap-1">
           <Icon name="mdi:map-marker" class="w-4 h-4" aria-hidden="true" />
           {{ location }}
         </span>
-        <span v-if="year" class="flex items-center gap-1">
+        <span v-if="shownYear" class="flex items-center gap-1">
           <Icon name="mdi:calendar" class="w-4 h-4" aria-hidden="true" />
-          {{ year }}
+          {{ shownYear }}
         </span>
       </div>
     </div>
@@ -96,6 +99,8 @@
 </template>
 
 <script setup lang="ts">
+import { CATCH_ALL } from '~/utils/projects'
+
 type ViewMode = 'grid' | 'list'
 
 interface Props {
@@ -105,7 +110,7 @@ interface Props {
   image?: string
   /** srcset for image, when WordPress has card-sized versions of it */
   imageSrcset?: string
-  /** The card's width in the grid it sits in, so the browser picks the right srcset file */
+  /** The width the sheet is drawn at (twice the card's, as it is cropped), so the browser picks the right srcset file */
   imageSizes?: string
   category?: string
   location?: string
@@ -115,14 +120,18 @@ interface Props {
   darkMode?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   // The /projects grid: one column, two from 640px, three from 1024px, in a
   // container with 16/24/32px padding, 32px gaps and a 1280px cap
-  imageSizes: '(min-width: 1280px) 384px, (min-width: 1024px) calc(33.3vw - 43px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)',
+  // Twice the card's width, for the crop
+  imageSizes: '(min-width: 1280px) 768px, (min-width: 1024px) calc(66.6vw - 86px), (min-width: 640px) calc(100vw - 80px), calc(200vw - 64px)',
   viewMode: 'grid',
   priority: false,
   darkMode: false
 })
+
+// WordPress sends an unset year as '' or 0
+const shownYear = computed(() => Number(props.year) === 0 ? '' : props.year)
 </script>
 
 <style scoped>

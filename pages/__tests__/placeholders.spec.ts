@@ -40,7 +40,7 @@ async function render(page: any) {
       stubs: {
         AppSection: { template: '<section><slot /></section>' },
         SectionHeading: { props: ['title'], template: '<h2>{{ title }}</h2>' },
-        ProjectCard: { props: ['title', 'description'], template: '<article>{{ title }}<p v-if="description">{{ description }}</p></article>' },
+        ProjectCard: { props: ['title', 'description', 'image'], template: '<article :data-image="image">{{ title }}<p v-if="description">{{ description }}</p></article>' },
         ClientOnly: { template: '<div><slot /></div>' },
         LazyTestimonialsSlider: { props: ['testimonials'], template: '<blockquote>{{ testimonials[0].quote }}</blockquote>' },
         HeroStatic: true,
@@ -82,6 +82,27 @@ describe('home page', () => {
     const wrapper = await render(HomePage)
     expect(wrapper.text()).toContain('What People Say')
     expect(wrapper.find('blockquote').text()).toBe('A quote from the CMS')
+  })
+})
+
+describe('project images', () => {
+  const marine = { slug: 's-103', title: { rendered: 'Marine steel drawing' }, custom_fields: { project_category: 'Commercial' } }
+
+  it.each([['home', HomePage], ['projects', ProjectsPage]])('gives a project without one no stock photo on the %s page', async (_, page) => {
+    api.data['/api/projects'] = [marine, { ...marine, slug: 's-104', custom_fields: { project_featured: '0' } }]
+    const wrapper = await render(page)
+    expect(wrapper.findAll('article').map(a => a.attributes('data-image') || '')).toEqual(['', ''])
+  })
+})
+
+describe('home page featured row', () => {
+  const featured = (slug: string, flag = '1') => ({ ...sheet(slug), custom_fields: { project_featured: flag } })
+
+  it.each([[1, 'md:max-w-md'], [2, 'md:grid-cols-2'], [3, 'md:grid-cols-3']])('lays out %i featured project(s) without an empty column', async (n, columns) => {
+    api.data['/api/projects'] = [featured('not-featured', '0'), ...Array.from({ length: n }, (_, i) => featured(`s-${i}`))]
+    const wrapper = await render(HomePage)
+    expect(wrapper.findAll('article')).toHaveLength(n)
+    expect(wrapper.find('article').element.parentElement!.classList).toContain(columns)
   })
 })
 

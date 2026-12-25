@@ -316,28 +316,6 @@ const projects = computed<Project[]>(() => {
 
     // PDF preview thumbnails come from project_pdfs_resolved (featured media is the PDF itself and _embed of it is forbidden)
     const pdfPreview = p.project_pdfs_resolved?.[0]?.thumbnail
-    let imageUrl = pdfPreview || (featuredIsImage ? featuredUrl : '')
-
-    // If no featured image, use category-based fallback image
-    if (!imageUrl) {
-      const categoryLower = category.toLowerCase()
-      const titleLower = title.toLowerCase()
-
-      if (categoryLower.includes('marine') || titleLower.includes('marine')) {
-        imageUrl = '/images/hero/crane-building-1920w.jpg'
-      } else if (categoryLower.includes('commercial') || titleLower.includes('commercial')) {
-        imageUrl = '/images/hero/construction-steel-beams-1920w.jpg'
-      } else if (categoryLower.includes('residential') || titleLower.includes('residential')) {
-        imageUrl = '/images/hero/construction-building-frame-1920w.jpg'
-      } else if (categoryLower.includes('industrial') || titleLower.includes('industrial')) {
-        imageUrl = '/images/hero/construction-steel-beams-1920w.jpg'
-      } else if (categoryLower.includes('institutional')) {
-        imageUrl = '/images/hero/construction-concrete-1920w.jpg'
-      } else {
-        imageUrl = '/images/hero/construction-structural-1920w.jpg'
-      }
-    }
-
     return {
       title,
       slug: p.slug || '',
@@ -345,7 +323,8 @@ const projects = computed<Project[]>(() => {
       category,
       location: decodeHtmlEntities(customFields.project_location) || '',
       year: parseInt(customFields.project_year || '0'),
-      image: imageUrl,
+      // Without either, the card shows its placeholder
+      image: pdfPreview || (featuredIsImage ? featuredUrl : ''),
       // Card sizes WordPress made for the PDF preview (480/768/1024px)
       imageSrcset: pdfPreview ? (p.project_pdfs_resolved[0].thumbnail_srcset || '') : '',
     }

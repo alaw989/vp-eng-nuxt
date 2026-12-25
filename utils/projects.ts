@@ -13,7 +13,7 @@ export interface ProjectCategory {
 /** WordPress caps per_page at 100; the API route defaults to 12. */
 export const PROJECTS_PAGE_QUERY = { per_page: 100 } as const
 
-const CATCH_ALL = 'Miscellaneous'
+export const CATCH_ALL = 'Miscellaneous'
 
 /**
  * Category chips for the projects that exist: "All Projects" first, then each

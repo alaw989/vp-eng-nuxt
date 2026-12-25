@@ -37,16 +37,16 @@ describe('ProjectCard Component', () => {
     const img = wrapper.find('img')
     expect(img.attributes('srcset')).toBe(srcset)
     // Defaults to the /projects grid's card width
-    expect(img.attributes('sizes')).toBe('(min-width: 1280px) 384px, (min-width: 1024px) calc(33.3vw - 43px), (min-width: 640px) calc(50vw - 40px), calc(100vw - 32px)')
+    expect(img.attributes('sizes')).toBe('(min-width: 1280px) 768px, (min-width: 1024px) calc(66.6vw - 86px), (min-width: 640px) calc(100vw - 80px), calc(200vw - 64px)')
     expect(img.attributes('alt')).toBe('')
   })
 
-  it('sizes a list-view srcset image for its third-width column', () => {
+  it('sizes a list-view srcset image for the crop of its third-width column', () => {
     const wrapper = mount(ProjectCard, {
       props: { ...defaultProps, viewMode: 'list' as const, imageSrcset: '/a-480.jpg 480w' },
     })
 
-    expect(wrapper.find('img').attributes('sizes')).toBe('(min-width: 768px) 33vw, 100vw')
+    expect(wrapper.find('img').attributes('sizes')).toBe('(min-width: 768px) 66vw, 200vw')
   })
 
   it('renders correct link path', () => {
@@ -166,5 +166,42 @@ describe('ProjectCard Component', () => {
     })
 
     expect(wrapper.find('h3').classes()).toContain('group-hover:text-primary')
+  })
+
+  it('crops a sheet preview to a readable part of it, and leaves other images whole', () => {
+    const sheet = mount(ProjectCard, { props: { ...defaultProps, imageSrcset: '/a-480.jpg 480w' } })
+    expect(sheet.find('img').classes()).toEqual(expect.arrayContaining(['scale-[2]', 'origin-[20%_30%]']))
+
+    const photo = mount(ProjectCard, { props: defaultProps })
+    expect(photo.find('img').classes()).not.toContain('scale-[2]')
+  })
+
+  it.each([['a sheet', '/a-480.jpg 480w'], ['another image', '']])('zooms %s on hover only when motion is allowed', (_, imageSrcset) => {
+    const img = mount(ProjectCard, { props: { ...defaultProps, imageSrcset } }).find('img')
+    const hover = img.classes().filter(c => c.includes('group-hover:scale'))
+    expect(hover).toHaveLength(1)
+    expect(hover[0].startsWith('motion-safe:')).toBe(true)
+  })
+
+  it('draws the placeholder only when there is no image', () => {
+    expect(mount(ProjectCard, { props: defaultProps }).html()).not.toContain('bg-gradient-to-br')
+    expect(mount(ProjectCard, { props: { ...defaultProps, image: '' } }).find('img').exists()).toBe(false)
+  })
+
+  it('has no badge for the Miscellaneous catch-all', () => {
+    const wrapper = mount(ProjectCard, { props: { ...defaultProps, category: 'Miscellaneous' } })
+    expect(wrapper.text()).not.toContain('Miscellaneous')
+  })
+
+  it.each([0, '0', ''])('never shows the year %j', (year) => {
+    const wrapper = mount(ProjectCard, { props: { ...defaultProps, location: '', year } })
+    expect(wrapper.text()).not.toMatch(/\b0\b/)
+    expect(wrapper.find('.mt-auto').exists()).toBe(false)
+  })
+
+  it('uses the lighter grey for location and year on the dark card', () => {
+    const wrapper = mount(ProjectCard, { props: { ...defaultProps, darkMode: true } })
+    // neutral-500 is about 3:1 on the card's neutral-800; neutral-400 passes 4.5:1
+    expect(wrapper.find('.mt-auto').classes()).toContain('text-neutral-400')
   })
 })
