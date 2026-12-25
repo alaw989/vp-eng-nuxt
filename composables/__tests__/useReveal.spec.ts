@@ -11,6 +11,8 @@ const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }
 const animate = vi.fn(() => animation)
 const matchMedia = window.matchMedia
 let top = 0
+let height = 0
+let hydrating = false
 let reducedMotion = false
 let intersect = () => {}
 const Observer = window.IntersectionObserver
@@ -36,14 +38,18 @@ describe('useReveal', () => {
     } as unknown as typeof IntersectionObserver
     window.scrollY = 0
     top = window.innerHeight + 100
+    height = 300
+    hydrating = false
     reducedMotion = false
+    vi.stubGlobal('useNuxtApp', () => ({ isHydrating: hydrating }))
     HTMLElement.prototype.animate = animate as unknown as typeof HTMLElement.prototype.animate
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ top, bottom: top + height }) as DOMRect)
     window.matchMedia = vi.fn(() => ({ matches: reducedMotion })) as unknown as typeof window.matchMedia
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     window.matchMedia = matchMedia
     window.IntersectionObserver = Observer
     delete (HTMLElement.prototype as Partial<HTMLElement>).animate
@@ -78,6 +84,44 @@ describe('useReveal', () => {
     window.dispatchEvent(new Event('scroll'))
     window.dispatchEvent(new Event('scroll'))
     expect(animate).toHaveBeenCalledTimes(1)
+  })
+
+  // Mounts halfway down a page, then takes the content below the screen and back
+  const mountThenScrollAway = () => {
+    window.scrollY = 900
+    mount(Host)
+    for (const next of [window.innerHeight + 100, 100]) {
+      top = next
+      window.dispatchEvent(new Event('scroll'))
+    }
+  }
+
+  it.each([
+    ['fully on screen', 100],
+    ['partly scrolled past', -100],
+  ])('never hides content that was %s at mount', (_, start) => {
+    top = start
+    mountThenScrollAway()
+    expect(animate).not.toHaveBeenCalled()
+  })
+
+  it('never hides content already scrolled past on a full page load', () => {
+    hydrating = true
+    top = -500
+    mountThenScrollAway()
+    expect(animate).not.toHaveBeenCalled()
+  })
+
+  it('stops looking once the route change has finished scrolling', () => {
+    top = -500
+    window.scrollY = 900
+    mount(Host)
+    window.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('scrollend'))
+
+    top = window.innerHeight + 100
+    window.dispatchEvent(new Event('scroll'))
+    expect(animate).not.toHaveBeenCalled()
   })
 
   it('moves nothing under reduced motion', () => {
