@@ -57,6 +57,14 @@ describe('PageBanner Component', () => {
     expect(section.classes()).toContain('min-h-[400px]')
   })
 
+  it('is a short band that grows with its text when compact', () => {
+    const wrapper = mount(PageBanner, { props: { headline: 'Test', compact: true } })
+    const classes = wrapper.find('section').classes()
+    expect(classes).toContain('min-h-[17.5rem]')
+    expect(classes).not.toContain('h-[50vh]')
+    expect(classes).not.toContain('min-h-[400px]')
+  })
+
   it('has correct background color class', () => {
     const wrapper = mount(PageBanner, {
       props: { headline: 'Test' },

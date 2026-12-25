@@ -4,6 +4,8 @@
 
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import CtaBlock from '../CtaBlock.vue'
 
 const globalStubs = {
@@ -71,6 +73,30 @@ describe('CtaBlock Component', () => {
 
     expect(finished({})).toBe('false')
     expect(finished({ drawingFinished: true })).toBe('true')
+  })
+
+  it('drops the drawing and keeps every action and line of text when compact', () => {
+    const wrapper = mount(CtaBlock, {
+      props: { headline: 'Next', subheadline: 'Talk to us', compact: true },
+      global: { stubs: globalStubs }
+    })
+    expect(wrapper.find('figure').exists()).toBe(false)
+    expect(wrapper.html()).not.toContain('min-h-')
+    expect(wrapper.text()).toContain('Next step')
+    expect(wrapper.text()).toContain('Talk to us')
+    for (const href of ['/contact', 'tel:+18134862079', 'mailto:info@vp-associates.com']) {
+      expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true)
+    }
+  })
+
+  it('is compact on every inner page and tall only on Home', () => {
+    const tags = (page: string) =>
+      readFileSync(resolve(__dirname, '../../pages', page), 'utf8').match(/<CtaBlock\b[^>]*>/g) ?? []
+    for (const page of ['about.vue', 'careers/index.vue', 'projects/index.vue', 'projects/[slug].vue', 'services/index.vue', 'services/[slug].vue']) {
+      expect(tags(page), page).toHaveLength(1)
+      expect(tags(page)[0], page).toMatch(/\scompact\s/)
+    }
+    expect(tags('index.vue')[0]).not.toMatch(/\scompact\s/)
   })
 
   it('keeps the navy background', () => {
