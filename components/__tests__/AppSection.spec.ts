@@ -6,15 +6,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AppSection from '../AppSection.vue'
 
-// Mock useScrollReveal composable
-vi.mock('~/composables/useScrollReveal', () => ({
-  useScrollReveal: vi.fn(() => ({
-    target: ref(null),
-    isVisible: ref(false),
-    hasRevealed: ref(false)
-  }))
-}))
-
 describe('AppSection Component', () => {
   it('renders with default props', () => {
     const wrapper = mount(AppSection, {
@@ -233,26 +224,33 @@ describe('AppSection Component', () => {
     expect(innerDiv.exists()).toBe(true)
   })
 
-
-
-
-
-  it('sets up scroll reveal when animateOnScroll is true', () => {
+  it('adds no animation classes of its own for animateOnScroll or staggerChildren', () => {
     const wrapper = mount(AppSection, {
-      props: { animateOnScroll: true },
+      props: { animateOnScroll: true, staggerChildren: true },
       slots: { default: '<div>Content</div>' }
     })
-    // Section should have scroll-reveal class
-    const section = wrapper.find('section')
-    expect(section.classes()).toContain('scroll-reveal')
+    const classes = wrapper.find('section').classes()
+    expect(classes).not.toContain('scroll-reveal')
+    expect(classes).not.toContain('stagger-children')
   })
 
-  it('adds stagger-children class when staggerChildren is true', () => {
+  it('holds a section and its stagger items only once they are below the screen', () => {
+    const animate = vi.fn(() => ({ pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }))
+    HTMLElement.prototype.animate = animate as unknown as typeof HTMLElement.prototype.animate
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: window.innerHeight + 100 } as DOMRect)
+
     const wrapper = mount(AppSection, {
-      props: { staggerChildren: true },
-      slots: { default: '<div>Content</div>' }
+      props: { animateOnScroll: true, staggerChildren: true },
+      slots: { default: '<div class="stagger-item">A</div><div class="stagger-item">B</div>' }
     })
-    const section = wrapper.find('section')
-    expect(section.classes()).toContain('stagger-children')
+    expect(animate.mock.contexts).toEqual([
+      wrapper.element,
+      ...wrapper.findAll('.stagger-item').map(item => item.element)
+    ])
+
+    wrapper.unmount()
+    vi.restoreAllMocks()
+    delete (HTMLElement.prototype as Partial<HTMLElement>).animate
   })
 })

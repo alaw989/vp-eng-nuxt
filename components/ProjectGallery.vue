@@ -13,7 +13,7 @@
         v-if="images.length > 0"
         :src="images[0]"
         :alt="`${projectName} - Project Image 1`"
-        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        class="w-full h-full object-cover motion-safe:group-hover:scale-105 transition-transform duration-500"
         format="webp"
         loading="eager"
         fetchpriority="high"
@@ -164,7 +164,7 @@
             <button
               v-for="(image, index) in images"
               :key="index"
-              class="w-12 h-12 rounded-sm overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              class="w-12 h-12 rounded-sm overflow-hidden border-2 transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               :class="index === currentImageIndex ? 'border-white scale-110' : 'border-white/30 opacity-60 hover:opacity-100'"
               :aria-label="`View image ${index + 1} of ${images.length}`"
               :aria-selected="index === currentImageIndex"

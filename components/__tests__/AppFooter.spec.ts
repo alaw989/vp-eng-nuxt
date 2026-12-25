@@ -17,6 +17,12 @@ describe('AppFooter Component', () => {
     expect(wrapper.html()).toContain('VP Associates')
   })
 
+  it('shows the white logo, linked to the home page', () => {
+    const logo = mount(AppFooter).get('img[src="/images/vp-logo.svg"]')
+    expect(logo.attributes('alt')).toBe('VP & Associates, Inc. Logo')
+    expect(logo.element.parentElement!.getAttribute('to') ?? logo.element.parentElement!.getAttribute('href')).toBe('/')
+  })
+
   it('renders company description mentioning Tampa Bay', () => {
     const wrapper = mount(AppFooter)
     expect(wrapper.html()).toContain('Structural engineering')
@@ -136,9 +142,9 @@ describe('AppFooter Component', () => {
     expect(wrapper.html()).toContain('Site Map')
   })
 
-  it('has neutral-900 background class', () => {
+  it('is navy, as the white logo needs', () => {
     const wrapper = mount(AppFooter)
-    expect(wrapper.classes()).toContain('bg-neutral-900')
+    expect(wrapper.classes()).toContain('bg-primary-dark')
   })
 
   it('has address element with not-italic class', () => {

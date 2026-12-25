@@ -27,6 +27,7 @@
         :subheadline="serviceDescription"
         :background-image="serviceHeroImage"
         :background-alt="`${serviceTitle} hero image`"
+        :drawing="serviceDrawings[slug]"
         aria-label="Service page banner"
       />
 
@@ -76,7 +77,7 @@
                 to="/contact"
                 class="btn-primary"
               >
-                Get a Quote
+                Send us your project
                 <Icon name="mdi:arrow-right" class="w-5 h-5" />
               </NuxtLink>
             </div>
@@ -107,7 +108,7 @@
       <AppSection :bg-color="sectionTones.process" animate-on-scroll>
         <SectionHeading
           title="How This Service Works"
-          lede="Our proven process from consultation to support"
+          lede="Our process from consultation to support"
         />
 
         <ProcessSteps :steps="processSteps" />
@@ -165,8 +166,9 @@
 
       <!-- CTA -->
       <CtaBlock
-        headline="Ready to Discuss Your Project?"
-        :subheadline="`Our team is ready to provide expert ${serviceTitleInSentence} services`"
+        compact
+        headline="Ready to Start Your Project?"
+        :subheadline="`Our team is ready to provide ${serviceTitleInSentence} services`"
       />
     </template>
   </div>
@@ -364,17 +366,23 @@ const staticServices: Record<string, any> = {
 // Hero image mapping for service detail pages
 const serviceHeroImages: Record<string, string> = {
   'structural-steel-design-2': '/images/hero/construction-steel-beams-1920w.jpg',
-  'concrete-design': '/images/hero/construction-building-frame-1920w.jpg',
-  'masonry-design': '/images/hero/construction-building-frame-1920w.jpg',
-  'wood-design': '/images/hero/construction-building-frame-1920w.jpg',
-  // No photo: PageBanner renders its drawing-sheet grid
+  // No photo: PageBanner shows one of VP's own drawings
+  'concrete-design': '',
+  'masonry-design': '',
+  'wood-design': '',
   'foundation-design': '',
   'seawall-design': '',
   'steel-connection-design': '/images/hero/construction-steel-beams-1920w.jpg',
-  // Same photo as WordPress's 2018 featured image, at full width
-  'cad-3d-modeling': '/images/hero/home-header-1920w.webp',
-  'inspection-services': '/images/hero/construction-site-1920w.jpg',
+  'cad-3d-modeling': '',
+  'inspection-services': '',
   'steel-detailing': '/images/hero/construction-steel-structure-1920w.jpg'
+}
+
+// Pages that show the second drawing; the rest get PageBanner's default
+const serviceDrawings: Record<string, 'rms-iso'> = {
+  'concrete-design': 'rms-iso',
+  'wood-design': 'rms-iso',
+  'inspection-services': 'rms-iso'
 }
 
 const heroFallback = '/images/hero/home-header-1920w.webp'
@@ -431,9 +439,7 @@ const serviceCapabilities = computed(() => serviceContent.value.capabilities)
 const serviceBenefits = computed(() => [
   'Licensed Florida engineers',
   'Code-compliant designs',
-  'Fast turnaround times',
-  'Buildable solutions',
-  'Cost-effective optimization'
+  'Buildable solutions'
 ])
 
 const hasCapabilities = computed(() => serviceCapabilities.value.length > 0)
@@ -471,10 +477,11 @@ const allProjects = computed(() => {
   return data.map((p: any) => ({
     title: decodeHtmlEntities(p.title?.rendered) || 'Project',
     slug: p.slug || 'project',
-    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
+    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: decodeHtmlEntities(p.custom_fields?.project_category) || 'Project',
-    location: decodeHtmlEntities(p.custom_fields?.project_location) || 'Tampa Bay',
-    year: p.custom_fields?.project_year || new Date().getFullYear().toString(),
+    // An empty location stays hidden; ProjectCard also hides an unset year
+    location: decodeHtmlEntities(p.custom_fields?.project_location) || '',
+    year: p.custom_fields?.project_year || '',
     // Get image from API
     image: (() => {
       // Try images array first
@@ -581,7 +588,6 @@ watchEffect(() => {
     usePageMeta({
       title,
       description,
-      ogImage: 'https://vp-associates.com/images/og-services.jpg',
       ogType: 'article',
       canonicalUrl,
     })

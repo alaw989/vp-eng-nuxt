@@ -261,4 +261,15 @@ describe('BackToTop Component', () => {
       Object.defineProperty(window, 'innerHeight', { value: 0, writable: true })
     })
   })
+
+  it('draws the progress ring in a palette colour', async () => {
+    const wrapper = mount(BackToTop, { global: { stubs: { transition: false } } })
+    wrapper.vm.isVisible = true
+    wrapper.vm.scrollProgress = 0.5
+    await nextTick()
+
+    const ring = wrapper.findAll('circle')[1]!
+    expect(ring.classes()).toContain('stroke-secondary-light')
+    expect(ring.attributes('stroke')).toBeUndefined()
+  })
 })

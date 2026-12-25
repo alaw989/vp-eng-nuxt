@@ -4,6 +4,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 const SVG = '<svg viewBox="0 0 10 10"><path pathLength="1" style="--i:0" d="M0 0h10"/></svg>'
 
@@ -108,6 +110,16 @@ describe('BannerDrawing', () => {
     expect(wrapper.classes()).toContain('is-paused')
     await wrapper.setProps({ play: true })
     expect(wrapper.classes()).not.toContain('is-paused')
+  })
+
+  it('can be shown finished, with the draw-in styles left off', async () => {
+    const wrapper = await mountDrawing({ finished: true } as unknown as Record<string, string>)
+    expect(wrapper.classes()).toContain('is-finished')
+
+    // jsdom does not apply SFC styles, so read the source
+    const source = readFileSync(resolve(__dirname, '../BannerDrawing.vue'), 'utf8')
+    const drawIn = source.match(/\S+ :deep\(path\) \{\s*stroke-dasharray/g)
+    expect(drawIn).toEqual([expect.stringContaining('.banner-drawing:where(:not(.is-finished)) ')])
   })
 
   it('is hidden from assistive technology and reserves its shape', async () => {

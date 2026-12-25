@@ -1,76 +1,58 @@
 <template>
   <section
-    ref="heroRef"
-    class="relative h-[80vh] min-h-[600px] overflow-hidden bg-neutral-900"
+    class="relative flex min-h-[600px] lg:min-h-[80vh] items-center overflow-hidden bg-primary-dark text-white"
     aria-label="Hero section"
   >
-    <!-- Background Image with parallax wrapper -->
-    <div
-      class="absolute inset-0 w-full h-full overflow-hidden"
-      :style="!prefersReducedMotion ? {
-        transform: `translateY(${parallaxOffset}px)`
-      } : {}"
-    >
-      <!-- NOTE: width/height intentionally omitted - parent container (h-[80vh] min-h-[600px]) prevents CLS.
-           Adding width/height would cause Lighthouse "incorrect aspect ratio" warning since
-           actual image (1920x1441) differs from any declared dimensions. -->
-      <NuxtImg
-        :src="backgroundImage"
-        :alt="backgroundAlt"
-        class="absolute inset-0 w-full h-full object-cover"
-        :style="!prefersReducedMotion ? {
-          transform: `scale(${zoomScale})`,
-          willChange: 'transform'
-        } : {}"
-        format="webp"
-        loading="eager"
-        fetchpriority="high"
-        :modifiers="{ quality: 85 }"
-        sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
-      />
-    </div>
+    <div class="absolute inset-0 bg-blueprint bg-grid" aria-hidden="true" />
 
-    <!-- Flat navy overlay, plus a bottom scrim so the title block stays legible -->
-    <div class="absolute inset-0 bg-primary-dark/80" />
-    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" />
-
-    <!-- Hero Content -->
-    <div class="relative z-10 h-full flex flex-col">
-      <div class="container flex-1 flex items-center text-white">
-        <div class="max-w-3xl border-l-2 border-secondary-light pl-6">
-          <p class="hero-animate-headline eyebrow mb-4 text-white/80">
-            Design · Steel Detailing · Inspection · Tampa, FL
-          </p>
-          <h1 class="hero-animate-headline text-5xl md:text-7xl font-display font-bold mb-6 text-white">
-            {{ headline }}
-          </h1>
-          <p
-            v-if="subheadline"
-            class="hero-animate-subheadline text-xl md:text-2xl mb-8 text-white/90"
+    <div class="container relative z-10 grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
+      <div class="max-w-3xl border-l-2 border-secondary-light pl-6">
+        <p class="hero-animate-headline eyebrow mb-4 text-white/80">
+          Design · Steel Detailing · Inspection · Tampa, FL
+        </p>
+        <h1 class="hero-animate-headline text-4xl sm:text-5xl md:text-7xl lg:text-6xl xl:text-7xl font-display font-bold mb-6 text-white">
+          {{ headline }}
+        </h1>
+        <p
+          v-if="subheadline"
+          class="hero-animate-subheadline text-xl md:text-2xl mb-8 text-white/90"
+        >
+          {{ subheadline }}
+        </p>
+        <div
+          v-if="showCta && ctaText"
+          class="hero-animate-cta flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-4"
+        >
+          <NuxtLink
+            :to="ctaLink"
+            class="btn-inverse group h-12 px-8"
           >
-            {{ subheadline }}
-          </p>
-          <div
-            v-if="showCta && ctaText"
-            class="hero-animate-cta flex flex-col sm:flex-row gap-4"
+            {{ ctaText }}
+            <Icon name="mdi:arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </NuxtLink>
+          <NuxtLink
+            to="/projects"
+            class="btn h-12 px-8 border-white/70 text-white hover:bg-white/10 focus-visible:outline-white"
           >
-            <NuxtLink
-              :to="ctaLink"
-              class="btn-inverse group h-12 px-8"
-            >
-              {{ ctaText }}
-              <Icon name="mdi:arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </NuxtLink>
-          </div>
+            See our drawings
+          </NuxtLink>
         </div>
       </div>
 
+      <!-- One of VP's own shop drawings (METSO ISO), drawn in once. Decorative,
+           so the text never waits for it; its shape is reserved before it arrives. -->
+      <BannerDrawing
+        data-testid="hero-drawing"
+        src="/images/drawings/metso-iso.svg"
+        lite-src="/images/drawings/metso-iso-lite.svg"
+        aspect-ratio="1600 / 1154"
+        class="w-full max-w-xl justify-self-center lg:max-w-none opacity-90"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useWindowScroll } from '@vueuse/core'
 import { useRoute } from 'vue-router'
 
 interface HeroProps {
@@ -79,8 +61,6 @@ interface HeroProps {
   subheadline?: string  // Override variant subheadline
   ctaText?: string
   ctaLink?: string
-  backgroundImage?: string
-  backgroundAlt?: string
   showCta?: boolean
 }
 
@@ -107,10 +87,8 @@ const props = withDefaults(defineProps<HeroProps>(), {
   variant: 'authority',
   headline: '',
   subheadline: '',
-  ctaText: "Let's Talk",
+  ctaText: 'Send us your project',
   ctaLink: '/contact',
-  backgroundImage: '/images/hero/crane-building-1920w.jpg',
-  backgroundAlt: 'Construction crane against modern building facade showcasing structural engineering expertise',
   showCta: true
 })
 
@@ -129,71 +107,31 @@ const activeVariant = computed(() => {
 // Use override headline/subheadline if provided, otherwise use variant defaults
 const headline = computed(() => props.headline || defaultCopy[activeVariant.value].headline)
 const subheadline = computed(() => props.subheadline || defaultCopy[activeVariant.value].subheadline)
-
-// Parallax motion using VueUse (respect prefers-reduced-motion)
-const { y: scrollY } = useWindowScroll()
-
-// Parallax offset - background moves slower than foreground
-const parallaxOffset = computed(() => {
-  // Only apply parallax when near top of page (first 100vh)
-  const maxOffset = 100 // Maximum pixels to translate
-  const offset = Math.min(scrollY.value * 0.3, maxOffset)
-  return offset
-})
-
-// Subtle zoom effect based on scroll position
-const zoomScale = computed(() => {
-  // Zoom from 1 to 1.15 based on scroll (first 800px)
-  const maxScroll = 800
-  const scale = 1 + Math.min(scrollY.value / maxScroll, 1) * 0.15
-  return scale
-})
-
-// Check for reduced motion preference
-const prefersReducedMotion = ref(false)
-
-onMounted(() => {
-  prefersReducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-})
 </script>
 
 <style scoped>
-/* Respect prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    will-change: auto !important;
-  }
-}
-
 /* Focus visible styles for keyboard navigation */
 a:focus-visible {
   outline: 2px solid white;
   outline-offset: 2px;
 }
 
-/* Entrance animations for hero content */
+/* Entrance: text rises but never fades, so it is readable at first paint */
 .hero-animate-headline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.2s forwards;
+  animation: rise 0.7s ease-out 0.2s backwards;
 }
 
 .hero-animate-subheadline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.4s forwards;
+  animation: rise 0.7s ease-out 0.4s backwards;
 }
 
 .hero-animate-cta {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.6s forwards;
+  animation: rise 0.7s ease-out 0.6s backwards;
 }
 
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes rise {
+  from {
+    transform: translateY(30px);
   }
 }
 
@@ -202,8 +140,6 @@ a:focus-visible {
   .hero-animate-headline,
   .hero-animate-subheadline,
   .hero-animate-cta {
-    opacity: 1;
-    transform: translateY(0);
     animation: none;
   }
 }

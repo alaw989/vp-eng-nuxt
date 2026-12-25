@@ -2,9 +2,10 @@
   <div>
     <!-- Page Header -->
     <PageBanner
+      compact
       eyebrow="Industrial · Commercial · Bridges"
       headline="Our Projects"
-      subheadline="A portfolio of successful structural engineering projects across Tampa Bay"
+      subheadline="A portfolio of structural engineering projects"
       aria-label="Projects page banner"
     />
 
@@ -138,7 +139,7 @@
 
         <!-- Result count -->
         <p class="eyebrow text-neutral-600">
-          <span aria-live="polite">{{ filteredProjects.length }} project{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
+          <span aria-live="polite">{{ filteredProjects.length }} drawing{{ filteredProjects.length !== 1 ? 's' : '' }}</span>
           <span v-if="totalPages > 1"> · Page {{ currentPage }} of {{ totalPages }}</span>
         </p>
       </div>
@@ -221,8 +222,9 @@
 
     <!-- CTA Section -->
     <CtaBlock
-      headline="Start Your Project Today"
-      subheadline="Let's add your project to our portfolio of successful engineering solutions"
+      compact
+      headline="Ready to Start Your Project?"
+      subheadline="Tell us what you're building and what you need engineered"
     />
   </div>
 </template>
@@ -243,20 +245,23 @@ const { containerRef: projectsContainer, animateFilter } = useFilterTransition()
 // SEO Meta Tags
 usePageMeta({
   title: 'Projects',
-  description: 'Browse VP Associates\' portfolio of structural engineering projects across Tampa Bay including commercial, industrial and bridge projects.',
+  description: 'Browse VP Associates\' portfolio of structural engineering projects including commercial, industrial and bridge projects.',
   keywords: 'structural engineering portfolio, engineering projects, Tampa Bay projects, commercial engineering, industrial structures, bridge engineering',
-  ogImage: 'https://vp-associates.com/images/og-projects.jpg',
 })
 
 const route = useRoute()
 
 // Fetch projects from WordPress API
-const { data: projectsResponse, pending } = await useFetch('/api/projects', {
+const { data: projectsResponse, pending, error: projectsError } = await useFetch('/api/projects', {
   query: {
     ...PROJECTS_PAGE_QUERY,
     _nocache: route.query.nocache ? '1' : undefined
   }
 })
+// Stop the build rather than publish an empty projects page
+if (import.meta.prerender && projectsError.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 
 const projectsData = computed(() => {
   const response = projectsResponse.value as any
@@ -310,28 +315,6 @@ const projects = computed<Project[]>(() => {
 
     // PDF preview thumbnails come from project_pdfs_resolved (featured media is the PDF itself and _embed of it is forbidden)
     const pdfPreview = p.project_pdfs_resolved?.[0]?.thumbnail
-    let imageUrl = pdfPreview || (featuredIsImage ? featuredUrl : '')
-
-    // If no featured image, use category-based fallback image
-    if (!imageUrl) {
-      const categoryLower = category.toLowerCase()
-      const titleLower = title.toLowerCase()
-
-      if (categoryLower.includes('marine') || titleLower.includes('marine')) {
-        imageUrl = '/images/hero/crane-building-1920w.jpg'
-      } else if (categoryLower.includes('commercial') || titleLower.includes('commercial')) {
-        imageUrl = '/images/hero/construction-steel-beams-1920w.jpg'
-      } else if (categoryLower.includes('residential') || titleLower.includes('residential')) {
-        imageUrl = '/images/hero/construction-building-frame-1920w.jpg'
-      } else if (categoryLower.includes('industrial') || titleLower.includes('industrial')) {
-        imageUrl = '/images/hero/construction-steel-beams-1920w.jpg'
-      } else if (categoryLower.includes('institutional')) {
-        imageUrl = '/images/hero/construction-concrete-1920w.jpg'
-      } else {
-        imageUrl = '/images/hero/construction-structural-1920w.jpg'
-      }
-    }
-
     return {
       title,
       slug: p.slug || '',
@@ -339,7 +322,8 @@ const projects = computed<Project[]>(() => {
       category,
       location: decodeHtmlEntities(customFields.project_location) || '',
       year: parseInt(customFields.project_year || '0'),
-      image: imageUrl,
+      // Without either, the card shows its placeholder
+      image: pdfPreview || (featuredIsImage ? featuredUrl : ''),
       // Card sizes WordPress made for the PDF preview (480/768/1024px)
       imageSrcset: pdfPreview ? (p.project_pdfs_resolved[0].thumbnail_srcset || '') : '',
     }
@@ -602,7 +586,9 @@ function goToPage(page: number) {
   nextTick(() => {
     const element = document.getElementById('projects-grid')
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // An explicit 'smooth' beats the CSS reduced-motion override, so ask here
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
     }
   })
 }
@@ -620,7 +606,7 @@ useJsonld({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'VP Associates Structural Engineering Projects',
-  description: 'Portfolio of successful engineering projects',
+  description: 'Portfolio of structural engineering projects',
   itemListElement: filteredProjects.value.map((project, index) => ({
     '@type': 'ListItem',
     position: index + 1,

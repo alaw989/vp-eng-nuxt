@@ -3,8 +3,29 @@
     <!-- Loading state -->
     <ProjectDetailSkeleton v-if="pending" />
 
-    <!-- Error state -->
-    <div v-else-if="error || !project" class="min-h-screen flex items-center justify-center">
+    <!-- Failed read: the project may well exist -->
+    <div v-else-if="error" class="min-h-screen flex items-center justify-center px-4">
+      <div class="text-center">
+        <Icon name="mdi:alert-circle" class="w-16 h-16 text-alert mx-auto mb-4" />
+        <h1 class="text-2xl font-bold text-neutral-900 mb-2">This page could not load</h1>
+        <p class="text-neutral-600 mb-6">Check your connection and try again.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn-primary" @click="refresh()">
+            Try again
+          </button>
+          <NuxtLink
+            to="/projects"
+            class="inline-flex items-center gap-2 px-6 py-3 font-semibold text-primary hover:underline underline-offset-4"
+          >
+            <Icon name="mdi:arrow-left" class="w-5 h-5" />
+            Back to Projects
+          </NuxtLink>
+        </div>
+      </div>
+    </div>
+
+    <!-- Read fine, and there is no such project -->
+    <div v-else-if="!project" class="min-h-screen flex items-center justify-center">
       <div class="text-center">
         <Icon name="mdi:alert-circle" class="w-16 h-16 text-alert mx-auto mb-4" />
         <h1 class="text-2xl font-bold text-neutral-900 mb-2">Project Not Found</h1>
@@ -30,11 +51,13 @@
 
       <!-- Page Header -->
       <PageBanner
+        compact
         :headline="projectTitle"
-        :subheadline="projectDescription"
+        :subheadline="projectExcerpt"
+        drawing="none"
         aria-label="Project page banner"
       >
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-6 text-sm text-white/80">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm text-white/80">
           <NuxtLink
             to="/projects"
             class="inline-flex items-center gap-1 py-1 text-white hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
@@ -110,7 +133,7 @@
           <!-- Main content -->
           <div class="lg:col-span-2 space-y-12">
             <!-- Project Overview Section -->
-            <section>
+            <section v-if="hasOverview">
               <h2 class="text-3xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-primary pl-4">
                 Project Overview
               </h2>
@@ -118,7 +141,7 @@
             </section>
 
             <!-- Social Share Section -->
-            <div class="pt-6 border-t border-neutral-200">
+            <div :class="{ 'pt-6 border-t border-neutral-200': hasOverview }">
               <LazySocialShare
                 :title="projectTitle"
                 :description="projectDescription"
@@ -127,9 +150,9 @@
 
             <!-- Services Provided Section -->
             <section v-if="servicesProvided.length > 0">
-              <h3 class="text-2xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-secondary pl-4">
+              <h2 class="text-2xl font-display font-bold text-neutral-900 mb-6 border-l-2 border-secondary pl-4">
                 Services Provided
-              </h3>
+              </h2>
               <div class="flex flex-wrap gap-3">
                 <span
                   v-for="service in servicesProvided"
@@ -146,10 +169,10 @@
           <div class="space-y-8">
             <!-- Quick Stats (divs, not asides: a complementary landmark can't sit inside main) -->
             <div class="card bg-neutral-50 p-6">
-              <h3 class="font-bold text-neutral-900 mb-6 flex items-center gap-2 text-lg">
+              <h2 class="font-bold text-neutral-900 mb-6 flex items-center gap-2 text-lg">
                 <Icon name="mdi:information" class="w-5 h-5 text-primary" />
                 Project Details
-              </h3>
+              </h2>
               <div class="space-y-4">
                 <div v-if="projectStats.year" class="flex justify-between items-center pb-3 border-b border-neutral-200">
                   <span class="text-neutral-600 text-sm">Year Completed</span>
@@ -176,13 +199,13 @@
 
             <!-- CTA -->
             <div class="border-l-2 border-primary bg-neutral-50 p-6">
-              <h4 class="font-bold text-neutral-900 mb-2 text-lg">Start Your Project</h4>
+              <h3 class="font-bold text-neutral-900 mb-2 text-lg">Start Your Project</h3>
               <p class="text-neutral-600 mb-5 text-sm">Need similar structural engineering services? Let's discuss your requirements.</p>
               <NuxtLink
                 to="/contact"
                 class="btn-primary w-full"
               >
-                Contact Us
+                Send us your project
                 <Icon name="mdi:arrow-right" class="w-5 h-5" />
               </NuxtLink>
             </div>
@@ -190,43 +213,10 @@
         </div>
       </AppSection>
 
-      <!-- Related Projects -->
-      <AppSection v-if="hasRelatedProjects" bg-color="neutral-50" animate-on-scroll>
-        <SectionHeading
-          title="Related Projects"
-          lede="Explore similar projects we've completed"
-        />
-
-        <div class="grid md:grid-cols-3 gap-8">
-          <ProjectCard
-            v-for="relatedProject in relatedProjects"
-            :key="relatedProject.slug"
-            :title="relatedProject.title"
-            :slug="relatedProject.slug"
-            :description="relatedProject.description"
-            :category="relatedProject.category"
-            :location="relatedProject.location"
-            :year="relatedProject.year"
-            :image="relatedProject.image"
-          />
-        </div>
-
-        <div class="mt-12">
-          <NuxtLink
-            to="/projects"
-            class="btn-outline"
-          >
-            View All Projects
-            <Icon name="mdi:arrow-right" class="w-5 h-5" />
-          </NuxtLink>
-        </div>
-      </AppSection>
-
       <!-- Services CTA -->
       <CtaBlock
-        headline="Engineering Excellence for Every Project"
-        subheadline="From concept to completion, VP Associates delivers superior structural engineering services"
-        primary-label="Get a Quote"
+        compact
+        headline="Ready to Start Your Project?"
         secondary-label="Our Services"
         secondary-to="/services"
       />
@@ -245,13 +235,30 @@ const activeTab = ref<'images' | 'documents'>('images')
 
 // Fetch project data directly from WordPress API (static build has no server API routes)
 const config = useRuntimeConfig()
-const { data: wpProjects, pending, error } = await useFetch(
+const { data: wpProjects, pending, error, refresh } = await useFetch(
   `${config.public.wpApiUrl}/projects`,
   {
     query: { slug, _embed: 'true', per_page: 1 },
-    transform: (data: any[]) => data?.[0] || null,
+    transform: (data: any) => {
+      // Anything else (a PHP notice before the JSON arrives as a string) is a failed read
+      if (!Array.isArray(data)) throw new Error('Expected a list of projects')
+      if (data.length === 0) return null
+      // WordPress percent-encodes slugs outside ASCII and ignores case. It also drops
+      // punctuation around a slug, so a link pasted with its full stop still opens;
+      // a build asks only for exact slugs
+      const wanted = import.meta.prerender ? slug : slug.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+      if (decodeURIComponent(String(data[0]?.slug)).toLowerCase() !== wanted.toLowerCase()) {
+        throw new Error('Read a different project')
+      }
+      return data[0]
+    },
   }
 )
+
+// Every prerendered URL is a real project: anything else must stop the build
+if (import.meta.prerender && (error.value || !wpProjects.value)) {
+  throw createError({ statusCode: 500, statusMessage: `Could not read project "${slug}"`, fatal: true })
+}
 
 const project = computed(() => wpProjects.value)
 
@@ -265,17 +272,20 @@ const projectYear = computed(() => {
   const year = String(project.value?.custom_fields?.project_year || '').trim()
   return year && year !== '0' ? year : ''
 })
-const projectDescription = computed(() => {
+const projectExcerpt = computed(() => {
   const excerpt = project.value?.excerpt?.rendered || ''
-  return decodeHtmlEntities(excerpt.replace(/<[^>]*>/g, '').trim()) ||
-    `${projectTitle.value} by VP Associates`
+  return decodeHtmlEntities(excerpt.replace(/<[^>]*>/g, '').trim())
+})
+// Search and share previews need a description even when the page shows none
+const projectDescription = computed(() => projectExcerpt.value || `${projectTitle.value} by VP Associates`)
+// Text or embedded media; WordPress can send empty paragraphs
+const hasOverview = computed(() => {
+  const html = project.value?.content?.rendered || ''
+  return /<(img|iframe|video|audio|embed|object|table|svg)\b/i.test(html) ||
+    html.replace(/<[^>]*>|&nbsp;/g, '').trim() !== ''
 })
 const projectStats = computed(() => project.value?.custom_fields || {})
-const servicesProvided = computed(() => project.value?.custom_fields?.services_provided || [
-  'Structural Engineering',
-  'Design Services',
-  'Code Compliance'
-])
+const servicesProvided = computed(() => project.value?.custom_fields?.services_provided || [])
 // Project images - fetched from WordPress API
 const projectImages = computed(() => {
   const apiImages = project.value?.images
@@ -306,78 +316,6 @@ watchEffect(() => {
     activeTab.value = 'documents'
   }
 })
-// All available projects for related projects (from static data - would come from API in production)
-const allProjectsData = [
-  {
-    title: 'Tampa Marina Complex',
-    slug: 'tampa-marina-complex',
-    description: 'Complete structural design for a 50-slip marina',
-    category: 'Marine',
-    location: 'Tampa, FL',
-    year: 2024,
-    image: '/images/hero/construction-steel-beams-1920w.jpg'
-  },
-  {
-    title: 'Downtown Office Tower',
-    slug: 'downtown-office-tower',
-    description: 'Structural steel design for 12-story office building',
-    category: 'Commercial',
-    location: 'Tampa, FL',
-    year: 2023,
-    image: '/images/hero/construction-building-frame-1920w.jpg'
-  },
-  {
-    title: 'Coastal Seawall System',
-    slug: 'coastal-seawall-system',
-    description: 'Engineered seawall protection system',
-    category: 'Marine',
-    location: 'Clearwater, FL',
-    year: 2024,
-    image: '/images/hero/construction-concrete-1920w.jpg'
-  },
-  {
-    title: 'Luxury Residential Estate',
-    slug: 'luxury-residential-estate',
-    description: 'Complete structural design for 8,000 sq ft waterfront residence',
-    category: 'Residential',
-    location: 'St. Petersburg, FL',
-    year: 2024,
-    image: '/images/hero/construction-building-frame-1920w.jpg'
-  },
-  {
-    title: 'Industrial Warehouse Complex',
-    slug: 'industrial-warehouse-complex',
-    description: 'Pre-engineered metal building structure with 40,000 sq ft warehouse',
-    category: 'Industrial',
-    location: 'Brandon, FL',
-    year: 2023,
-    image: '/images/hero/construction-steel-beams-1920w.jpg'
-  },
-  {
-    title: 'School Classroom Wing',
-    slug: 'school-classroom-wing',
-    description: 'Masonry and steel design for new 2-story classroom addition',
-    category: 'Institutional',
-    location: 'Lakeland, FL',
-    year: 2023,
-    image: '/images/hero/construction-structural-1920w.jpg'
-  }
-]
-
-// Related projects: filtered by same category, excluding current, limited to 3
-const relatedProjects = computed(() => {
-  if (!project.value) return []
-
-  const currentCategory = project.value?.custom_fields?.category?.[0]
-  if (!currentCategory) return []
-
-  // Filter by same category, exclude current project, limit to 3
-  return allProjectsData
-    .filter(p => p.category === currentCategory && p.slug !== slug)
-    .slice(0, 3)
-})
-
-const hasRelatedProjects = computed(() => relatedProjects.value.length > 0)
 
 // Breadcrumbs for SEO and navigation
 const projectBreadcrumbs = computed(() => [
@@ -390,12 +328,11 @@ watchEffect(() => {
   if (project.value?.title?.rendered) {
     const title = projectTitle.value
     const description = projectDescription.value
-    const canonicalUrl = `https://vp-associates.com/projects/${slug}`
+    const canonicalUrl = `https://vp-associates.com/projects/${project.value.slug || slug}`
 
     usePageMeta({
       title,
       description,
-      ogImage: 'https://vp-associates.com/images/og-projects.jpg',
       ogType: 'article',
       canonicalUrl,
     })

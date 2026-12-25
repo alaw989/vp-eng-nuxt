@@ -8,7 +8,7 @@
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
           <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-6">
-            Trusted Structural Engineers in Tampa Bay
+            Structural Engineers in Tampa Bay
           </h2>
           <p class="text-lg text-neutral-600 mb-6">
             VP &amp; Associates is a Tampa structural engineering and steel detailing firm. Our engineers and detailers bring over 30 years of combined experience to steel, concrete, masonry and wood structures.
@@ -84,15 +84,16 @@
     <AppSection bg-color="neutral" animate-on-scroll stagger-children>
       <SectionHeading
         title="Featured Projects"
-        lede="Explore our portfolio of successful engineering projects across Tampa Bay"
+        lede="A selection of projects from our portfolio"
         dark
       />
 
-      <!-- Projects Grid with staggered animation. Three cards, so tablets
-           use three columns too rather than leaving one alone on a row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 stagger-children">
+      <!-- Projects Grid with staggered animation. As many columns as cards
+           (up to three) from tablet width, so no row is left part empty; fewer
+           than three are capped so they don't grow huge -->
+      <div :class="['grid grid-cols-1 gap-8 mb-12', featuredColumns]">
         <ProjectCard
-          v-for="(project, index) in featuredProjects"
+          v-for="project in featuredProjects"
           :key="project.slug"
           :title="project.title"
           :slug="project.slug"
@@ -102,10 +103,11 @@
           :year="project.year"
           :image="project.image"
           :image-srcset="project.imageSrcset"
-          image-sizes="(min-width: 1280px) 384px, (min-width: 1024px) calc(33.3vw - 43px), (min-width: 768px) calc(33.3vw - 37px), calc(100vw - 32px)"
+          :image-sizes="featuredProjects.length < 3
+            ? '(min-width: 768px) 896px, calc(200vw - 64px)'
+            : '(min-width: 1280px) 768px, (min-width: 1024px) calc(66.6vw - 86px), (min-width: 768px) calc(66.6vw - 74px), calc(200vw - 64px)'"
           :dark-mode="true"
           class="stagger-item"
-          :style="{ animationDelay: `${index * 100}ms` }"
         />
       </div>
 
@@ -120,26 +122,17 @@
       </div>
     </AppSection>
 
-    <!-- Testimonials Section -->
-    <AppSection bg-color="white" animate-on-scroll>
-      <SectionHeading
-        title="What People Say"
-        lede="Trusted by architects, contractors, and developers throughout Florida"
-      />
+    <!-- Testimonials Section: left out entirely while there are none -->
+    <AppSection v-if="testimonials.length > 0" bg-color="white" animate-on-scroll>
+      <SectionHeading title="What People Say" />
 
       <!-- Testimonials Slider - ClientOnly to prevent SSR/client responsive mismatch -->
       <div class="max-w-6xl mx-auto px-4">
         <ClientOnly>
           <LazyTestimonialsSlider
-            v-if="testimonials.length > 0"
             :testimonials="testimonials"
             :items-per-slide="3"
           />
-          <!-- Fallback if no testimonials -->
-          <div v-else class="text-center py-12">
-            <Icon name="mdi:comment-quote-outline" class="w-16 h-16 text-neutral-300 mx-auto mb-4" />
-            <p class="text-neutral-500">Testimonials coming soon.</p>
-          </div>
           <template #fallback>
             <!-- SSR placeholder matching mobile layout to minimize CLS -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -158,6 +151,7 @@
     <CtaBlock
       headline="Ready to Start Your Project?"
       subheadline="Contact us today to discuss your structural engineering needs"
+      drawing-finished
     />
   </div>
 </template>
@@ -177,7 +171,6 @@ usePageMeta({
   titleSuffix: false,
   description: 'VP Associates provides structural engineering services in Tampa Bay including steel, concrete, masonry, wood, foundations, seawalls, and steel detailing. Over 30 years of combined experience.',
   keywords: 'structural engineering, Tampa Bay, steel design, concrete design, foundation design, seawall design, Florida engineer, VP Associates',
-  ogImage: 'https://vp-associates.com/images/og-home.jpg',
 })
 
 // LocalBusiness Schema
@@ -228,64 +221,16 @@ const services = computed(() => {
 })
 
 // Fetch projects from API
-const { data: projectsResponse } = await useFetch('/api/projects', {
+const { data: projectsResponse, error: projectsError } = await useFetch('/api/projects', {
   query: { per_page: 100 },
 })
+// Stop the build rather than publish a page without the project list
+if (import.meta.prerender && projectsError.value) {
+  throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })
+}
 const projectsData = computed(() => (projectsResponse.value as any)?.data || [])
 
-// Icon mapping for project categories
-const projectIcons: Record<string, string> = {
-  'Marine': 'mdi:anchor',
-  'Commercial': 'mdi:office-building',
-  'Residential': 'mdi:home',
-  'Industrial': 'mdi:warehouse',
-  'Institutional': 'mdi:school',
-}
-
-// Project image mapping - using hero images as fallbacks
-const projectImageMap: Record<string, string> = {
-  'steel-connect': '/images/hero/construction-steel-beams-1920w.jpg',
-  'crane-lift': '/images/hero/crane-building-1920w.jpg',
-  'cad-drawing': '/images/hero/construction-structural-1920w.jpg',
-  'shallowdeepfoundationdesign10': '/images/hero/construction-concrete-1920w.jpg',
-  'lowrise': '/images/hero/construction-building-frame-1920w.jpg',
-  'inspection-services': '/images/hero/construction-site-1920w.jpg',
-  'shopdrawing': '/images/hero/construction-steel-structure-1920w.jpg',
-}
-
-// Helper function to find matching image by title/category (fallback only)
-const findProjectImage = (title: string, category: string): string => {
-  const titleLower = title.toLowerCase()
-  const categoryLower = category.toLowerCase()
-
-  // Try category-based matching
-  if (categoryLower.includes('marine') || titleLower.includes('marine')) {
-    return projectImageMap['crane-lift'] || '/images/hero/crane-building-1920w.jpg'
-  }
-  if (categoryLower.includes('commercial') || titleLower.includes('commercial')) {
-    return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-  }
-  if (categoryLower.includes('residential') || titleLower.includes('residential')) {
-    return projectImageMap['lowrise'] || '/images/hero/construction-building-frame-1920w.jpg'
-  }
-  if (categoryLower.includes('structural') || titleLower.includes('steel') || titleLower.includes('steel connection')) {
-    return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-  }
-  if (categoryLower.includes('foundation') || titleLower.includes('foundation')) {
-    return projectImageMap['shallowdeepfoundationdesign10'] || '/images/hero/construction-concrete-1920w.jpg'
-  }
-  if (categoryLower.includes('inspection') || titleLower.includes('inspection')) {
-    return projectImageMap['inspection-services'] || '/images/hero/construction-site-1920w.jpg'
-  }
-  if (categoryLower.includes('detailing') || titleLower.includes('shop') || titleLower.includes('drawing')) {
-    return projectImageMap['cad-drawing'] || '/images/hero/construction-structural-1920w.jpg'
-  }
-
-  // Fallback to first available image
-  return projectImageMap['steel-connect'] || '/images/hero/construction-steel-beams-1920w.jpg'
-}
-
-// Helper function to get project image from API data or fallback
+// The project's own image, or '' so the card shows its placeholder
 const getProjectImage = (project: any): string => {
   // First try: PDF preview thumbnail (featured media is the PDF itself and _embed of it is forbidden)
   const pdfPreview = project.project_pdfs_resolved?.[0]?.thumbnail
@@ -295,7 +240,7 @@ const getProjectImage = (project: any): string => {
 
   // Second try: images array from API
   if (project.images && Array.isArray(project.images) && project.images.length > 0) {
-    return project.images[0].url || project.images[0] || '/images/hero/construction-steel-beams-1920w.jpg'
+    return project.images[0].url || project.images[0] || ''
   }
 
   // Third try: featured media from _embedded (only when it's a real image)
@@ -305,66 +250,35 @@ const getProjectImage = (project: any): string => {
     return featuredUrl
   }
 
-  // Fallback to category-based image matching
-  return findProjectImage(project.title?.rendered || '', project.custom_fields?.project_category || '')
+  return ''
 }
 
 // Card sizes WordPress made for the PDF preview (480/768/1024px), when that's the image used
 const getProjectImageSrcset = (project: any): string =>
   project.project_pdfs_resolved?.[0]?.thumbnail ? (project.project_pdfs_resolved[0].thumbnail_srcset || '') : ''
 
-// Transform projects data for carousel display
-const carouselSlides = computed(() => {
+// Up to three projects marked featured in WordPress, else the first three
+const featuredProjects = computed(() => {
   if (!projectsData.value || !Array.isArray(projectsData.value)) return []
-  return projectsData.value.slice(0, 5).map((p: any, index: number) => ({
-    id: index + 1,
+
+  const featured = projectsData.value
+    .filter((p: any) => p.custom_fields?.project_featured === '1' || p.custom_fields?.project_featured === true)
+  const source = featured.length > 0 ? featured : projectsData.value
+
+  return source.slice(0, 3).map((p: any) => ({
     title: decodeHtmlEntities(p.title?.rendered) || 'Project',
     slug: p.slug || 'project',
-    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
+    description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: p.custom_fields?.project_category || 'Project',
     location: p.custom_fields?.project_location || '',
     year: p.custom_fields?.project_year || '',
-    icon: projectIcons[p.custom_fields?.project_category as string] || 'mdi:office-building',
-    image: getProjectImage(p), // Use actual project image from API
+    image: getProjectImage(p),
     imageSrcset: getProjectImageSrcset(p),
   }))
 })
 
-// Featured projects - prioritizes WP marked featured, then falls back to first 3
-const featuredProjects = computed(() => {
-  if (!projectsData.value || !Array.isArray(projectsData.value)) return []
-
-  // First, try to get projects marked as featured in WordPress
-  const wpFeatured = projectsData.value
-    .filter((p: any) => p.custom_fields?.project_featured === '1' || p.custom_fields?.project_featured === true)
-    .slice(0, 3)
-
-  // If we have WP featured projects, use those
-  if (wpFeatured.length > 0) {
-    return wpFeatured.map((p: any) => ({
-      title: decodeHtmlEntities(p.title?.rendered) || 'Project',
-      slug: p.slug || 'project',
-      description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || 'Structural engineering project',
-      category: p.custom_fields?.project_category || 'Project',
-      location: p.custom_fields?.project_location || '',
-      year: p.custom_fields?.project_year || '',
-      image: getProjectImage(p),
-      imageSrcset: getProjectImageSrcset(p),
-    }))
-  }
-
-  // Otherwise, use carousel slides (first 3 projects) with fallback images
-  return carouselSlides.value.slice(0, 3).map((slide: any) => ({
-    title: slide.title,
-    slug: slide.slug,
-    description: slide.description,
-    category: slide.category,
-    location: slide.location,
-    year: slide.year,
-    image: slide.image || findProjectImage(slide.title, slide.category),
-    imageSrcset: slide.image ? slide.imageSrcset : '',
-  }))
-})
+const featuredColumns = computed(() =>
+  ['', 'md:max-w-md', 'md:grid-cols-2 md:max-w-4xl'][featuredProjects.value.length] ?? 'md:grid-cols-3')
 
 // Fetch testimonials from API
 const { data: testimonialsResponse } = await useFetch('/api/testimonials')

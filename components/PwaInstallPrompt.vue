@@ -21,7 +21,7 @@ async function installApp() {
     <button
       v-if="canInstall"
       type="button"
-      class="text-neutral-400 hover:text-white transition-colors duration-300 flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 rounded-sm px-2 py-1"
+      class="text-neutral-400 hover:text-white transition-colors duration-300 flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark rounded-sm px-2 py-1"
       @click="installApp"
       title="Install this app on your device for offline access"
     >

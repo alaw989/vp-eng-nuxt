@@ -64,21 +64,41 @@ test.describe('Hero Section', () => {
     expect(ctaText?.length).toBeGreaterThan(0)
 
     // Has accessible name (text content serves as accessible name for links)
-    expect(ctaText).toMatch(/Let's Talk|Contact|Get Started/i)
+    expect(ctaText).toMatch(/Send us your project|Contact/i)
   })
 
-  test('should have proper image alt text', async ({ page }) => {
-    const images = page.locator('section img')
-    const count = await images.count()
+  test('should show one drawing and no photo, with both routes', async ({ page }) => {
+    const hero = page.locator('section[aria-label="Hero section"]')
 
-    expect(count).toBeGreaterThan(0)
+    await expect(hero.locator('img')).toHaveCount(0)
+    await expect(hero.getByRole('link', { name: 'Send us your project' })).toHaveAttribute('href', '/contact')
+    await expect(hero.getByRole('link', { name: 'See our drawings' })).toHaveAttribute('href', '/projects')
+    await expect(hero.getByTestId('hero-drawing')).toHaveAttribute('aria-hidden', 'true')
+    await expect(hero.getByTestId('hero-drawing').locator('svg')).toBeVisible()
+  })
 
-    // Check first image has descriptive alt text
-    const firstImage = images.first()
-    await expect(firstImage).toHaveAttribute('alt', /./)
-    const alt = await firstImage.getAttribute('alt')
-    expect(alt?.length).toBeGreaterThan(10)
-    expect(alt?.length).toBeLessThan(125)
+  test('should animate only the hero drawing', async ({ page }) => {
+    const animated = () => page.evaluate(() => [...document.querySelectorAll('.banner-drawing')]
+      .map(el => el.getAnimations({ subtree: true })
+        .some(a => (a as CSSAnimation).animationName?.startsWith('banner-draw'))))
+
+    await expect(page.locator('[data-testid="hero-drawing"] svg')).toBeVisible()
+    // The CTA drawing is below the fold and only fetched once scrolled near
+    await page.locator('.banner-drawing').last().scrollIntoViewIfNeeded()
+    await expect(page.locator('.banner-drawing svg')).toHaveCount(2)
+    expect(await animated()).toEqual([true, false])
+  })
+
+  test('should have complete hero text without JavaScript', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+    const page = await context.newPage()
+    await page.goto('/')
+    const hero = page.locator('section[aria-label="Hero section"]')
+
+    for (const text of ['Tampa, FL', 'Structural Engineering & Steel Detailing', 'over 30 years', 'Send us your project', 'See our drawings']) {
+      await expect(hero).toContainText(text)
+    }
+    await context.close()
   })
 
   test('should have proper hero section ARIA attributes', async ({ page }) => {
@@ -86,12 +106,20 @@ test.describe('Hero Section', () => {
     await expect(hero).toBeVisible()
   })
 
-  test('should support query param variant override', async ({ page }) => {
-    // Test outcome variant
+  test('should keep the default headline with a variant query param', async ({ page }) => {
+    // Production serves the home page prerendered. Nuxt hydrates it without the
+    // query string and restores the query afterwards, but HeroStatic reads
+    // heroVariant only once, during hydration, so a visitor sees the default.
     await page.goto('/?heroVariant=outcome')
 
-    const h1 = page.locator('h1')
-    await expect(h1).toContainText('Structures That Stand')
+    // Wait until the app has hydrated and has the query, or this proves nothing
+    await page.waitForFunction(() => {
+      const nuxt = (document.querySelector('#__nuxt') as any)?.__vue_app__?.$nuxt
+      return nuxt?.isHydrating === false
+        && nuxt.$router.currentRoute.value.query.heroVariant === 'outcome'
+    })
+
+    await expect(page.locator('h1')).toHaveText('Structural Engineering & Steel Detailing')
   })
 
   test('should have responsive typography', async ({ page }) => {
@@ -128,7 +156,7 @@ test.describe('Hero Responsive', () => {
     await expect(h1).toBeVisible()
 
     // CTA button exists and is visible
-    const heroCta = hero.locator('a[href="/contact"]').or(hero.locator('a').filter({ hasText: /Let's Talk|Contact/i }))
+    const heroCta = hero.locator('a[href="/contact"]').or(hero.locator('a').filter({ hasText: /Send us your project/i }))
     await expect(heroCta.first()).toBeVisible()
 
     // Check that CTA is touch-friendly (should have reasonable size)

@@ -5,7 +5,15 @@ import AutoImport from 'unplugin-auto-import/vite'
 
 export default defineConfig({
   plugins: [
-    vue(),
+    // Nuxt sets import.meta.prerender at build time; tests switch it through a global
+    {
+      name: 'prerender-flag',
+      enforce: 'pre',
+      transform: (code: string, id: string) =>
+        id.includes('/pages/') ? code.replaceAll('import.meta.prerender', 'globalThis.__prerender') : undefined,
+    },
+    // As Nuxt does: leave /public paths in templates alone instead of importing them
+    vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
     AutoImport({
       imports: [
         'vue',

@@ -1,7 +1,8 @@
 <template>
   <section
     ref="bannerRef"
-    class="relative h-[50vh] min-h-[400px] overflow-hidden bg-primary-dark"
+    class="relative overflow-hidden bg-primary-dark"
+    :class="compact ? 'flex min-h-[17.5rem] flex-col justify-end' : 'h-[50vh] min-h-[400px]'"
     :aria-label="ariaLabel"
   >
     <!-- Background Image with parallax wrapper -->
@@ -34,6 +35,7 @@
          faded out toward the headline under the navy bands' grid -->
     <div v-else class="absolute inset-0" aria-hidden="true">
       <BannerDrawing
+        v-if="drawing !== 'none'"
         data-testid="banner-drawing"
         :src="`/images/drawings/${drawing}.svg`"
         :lite-src="`/images/drawings/${drawing}-lite.svg`"
@@ -48,7 +50,7 @@
     <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
 
     <!-- Banner Content -->
-    <div class="relative z-10 h-full flex items-end pb-12 md:pb-16">
+    <div class="relative z-10 flex items-end" :class="compact ? 'py-8' : 'h-full pb-12 md:pb-16'">
       <div class="container text-white">
         <div class="max-w-3xl border-l-2 border-secondary-light pl-6">
           <p
@@ -57,7 +59,8 @@
           >
             <slot name="eyebrow">{{ eyebrow }}</slot>
           </p>
-          <h1 class="banner-animate-headline text-4xl md:text-6xl font-display font-bold mb-4">
+          <h1 class="banner-animate-headline text-4xl md:text-6xl font-display font-bold"
+            :class="compact ? 'mb-2 break-words' : 'mb-4'">
             {{ headline }}
           </h1>
           <p
@@ -90,15 +93,18 @@ interface PageBannerProps {
   backgroundImage?: string
   backgroundAlt?: string
   ariaLabel?: string
-  /** Shop drawing behind a photo-less banner (see scripts/banner-drawing.py) */
-  drawing?: BannerDrawingName
+  /** Shop drawing behind a photo-less banner (see scripts/banner-drawing.py), or 'none' for the grid alone */
+  drawing?: BannerDrawingName | 'none'
+  /** Short title band (280px, taller only if the text needs it), so content starts on the first screen */
+  compact?: boolean
 }
 
 const props = withDefaults(defineProps<PageBannerProps>(), {
   backgroundImage: '',
   backgroundAlt: 'Professional structural engineering background',
   ariaLabel: 'Page banner',
-  drawing: 'metso-iso'
+  drawing: 'metso-iso',
+  compact: false
 })
 
 // Parallax motion using VueUse (respect prefers-reduced-motion)
@@ -136,23 +142,18 @@ onMounted(() => {
   }
 }
 
-/* Entrance animations for banner content */
+/* Entrance: text rises but never fades, so it is readable at first paint */
 .banner-animate-headline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.2s forwards;
+  animation: rise 0.7s ease-out 0.2s backwards;
 }
 
 .banner-animate-subheadline {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp 0.7s ease-out 0.4s forwards;
+  animation: rise 0.7s ease-out 0.4s backwards;
 }
 
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes rise {
+  from {
+    transform: translateY(30px);
   }
 }
 
@@ -160,8 +161,6 @@ onMounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .banner-animate-headline,
   .banner-animate-subheadline {
-    opacity: 1;
-    transform: translateY(0);
     animation: none;
   }
 }

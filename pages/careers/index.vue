@@ -2,6 +2,7 @@
   <div>
     <!-- Page Banner -->
     <PageBanner
+      compact
       headline="Careers"
       subheadline="Structural engineering and steel detailing in Tampa"
       background-image="/images/hero/uploads-2018-06-1920w.jpg"
@@ -46,7 +47,7 @@
     </AppSection>
 
     <!-- CTA Section -->
-    <CtaBlock headline="Questions about working with us?" />
+    <CtaBlock compact headline="Questions about working with us?" primary-label="Ask about careers" />
   </div>
 </template>
 
@@ -56,7 +57,6 @@ usePageMeta({
   title: 'Careers',
   description: 'Careers at VP & Associates, a structural engineering and steel detailing firm in Tampa, FL. No open positions at this time; resumes welcome.',
   keywords: 'structural engineering careers, steel detailing jobs Tampa, structural engineer Tampa',
-  ogImage: 'https://vp-associates.com/images/og-default.jpg',
 })
 
 // Organization Schema for careers
@@ -65,7 +65,7 @@ useJsonld({
   '@type': 'Organization',
   name: 'VP Associates',
   url: 'https://vp-associates.com',
-  logo: 'https://vp-associates.com/wp-content/uploads/2018/06/vplogowhite.png',
+  logo: 'https://vp-associates.com/images/vp-logo-navy.png',
   sameAs: [
     'https://www.linkedin.com/company/vp-&-associates-inc',
   ],

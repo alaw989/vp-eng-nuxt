@@ -242,6 +242,8 @@ export default defineNuxtConfig({
       gaMeasurementId: process.env.NUXT_PUBLIC_GA_MEASUREMENT_ID || '',
       // nginx forwards this to the whiteboard's Laravel app (the production site has no server runtime)
       contactEndpoint: process.env.NUXT_PUBLIC_CONTACT_ENDPOINT || '/api/contact',
+      // Cloudflare Turnstile on the contact form; without a key there is no bot check
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
     },
   },
 
@@ -257,8 +259,9 @@ export default defineNuxtConfig({
 
   // PWA configuration for offline support and install prompts
   pwa: {
-    // New deploys take over on the next visit instead of waiting for every tab to close
-    registerType: 'autoUpdate',
+    // PwaReloadPrompt asks before loading a new deploy: reloading an open page
+    // by itself would wipe a half-written contact form
+    registerType: 'prompt',
     // Register web manifest in route rules
     registerWebManifestInRouteRules: true,
     // Enable install prompt interception
@@ -290,7 +293,7 @@ export default defineNuxtConfig({
     },
     // Workbox configuration for service worker
     workbox: {
-      skipWaiting: true,
+      // No skipWaiting: a new version waits until the visitor accepts it
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       // The Nuxt PWA module defaults this to "/" (SPA fallback), which would
@@ -301,7 +304,16 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,woff2}'],
       // Banner drawings (full ~105KB, lite ~20KB gzipped) are fetched by
       // BannerDrawing when a banner needs one; only that device's size is used
-      globIgnores: ['images/drawings/**'],
+      // Photos are left out too: the image rules below keep the viewed ones.
+      // The header logo stays in, so the offline page has it. Project and
+      // service detail pages are cached when visited, not all up front.
+      globIgnores: [
+        'images/!(vp-logo.svg)',
+        'images/*/**/*',
+        '_ipx/**',
+        'projects/*/*',
+        'services/*/*',
+      ],
       // Runtime caching strategies
       runtimeCaching: [
         // Navigations: try the network, then the cache, then the offline page
@@ -326,6 +338,19 @@ export default defineNuxtConfig({
             }
           }
         },
+        // Page data for client-side navigation, so a visited detail page
+        // still opens offline
+        {
+          urlPattern: /\/_payload\.json(?:\?.*)?$/i,
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'payload-cache',
+            expiration: {
+              maxEntries: 50,
+              maxAgeSeconds: 60 * 60 * 24 * 7 // 7 days
+            }
+          }
+        },
         // Cache WordPress API responses with network-first strategy
         {
           urlPattern: /^https:\/\/cms\.vp-associates\.com\/wp-json\/wp\/v2\/.*/i,
@@ -341,7 +366,22 @@ export default defineNuxtConfig({
             }
           }
         },
-        // Cache images with cache-first strategy
+        // The site's own photos keep their names when replaced: show the cached
+        // copy at once and fetch the new one for next time. 'no-cache' makes
+        // that fetch ask the server, not the long-lived HTTP cache.
+        {
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/(images|_ipx)\//.test(url.pathname),
+          handler: 'StaleWhileRevalidate',
+          options: {
+            cacheName: 'site-image-cache',
+            fetchOptions: { cache: 'no-cache' },
+            expiration: {
+              maxEntries: 100,
+              maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+            }
+          }
+        },
+        // Cache other images with cache-first strategy
         {
           urlPattern: /\.(?:png|jpg|jpeg|webp|avif|gif|svg)$/i,
           handler: 'CacheFirst',

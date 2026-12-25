@@ -4,7 +4,7 @@ Every factual claim the site makes about VP & Associates, where it comes from, a
 where it appears. A claim without a source here doesn't ship.
 `tests/content-claims.spec.ts` fails the build if a removed claim comes back.
 
-Last reviewed: 2026-09-27.
+Last reviewed: 2026-12-24.
 
 ## Claims on the site
 
@@ -43,6 +43,15 @@ To restore one, get the evidence, add a row above, and narrow the pattern in
 | Contact page "Emergency?" box ("call us for urgent structural issues") | Implied urgent-response service that wasn't confirmed | Does the firm offer urgent inspections? |
 | "We'll get back to you within 24 hours" (contact page and form success message) | Response-time promise nobody committed to | None |
 | Facebook link to facebook.com | No company Facebook page found | Is there one? |
+| "across Tampa Bay" said of the project portfolio | The drawings show sites in other states | Which projects can be listed with their location? |
+| "Trusted by architects, contractors, and developers throughout Florida" (homepage testimonials) | No source | None. The testimonials speak for themselves |
+| "Fast Turnaround", "Fast turnaround times", "No red flags, no delays" | No source for speed or review outcomes | Is there a turnaround time you can commit to? |
+| "Cost Effective", "Cost-effective optimization" | No source for savings | Is there a documented example of a saving? |
+| "delivers superior structural engineering services" (project page CTA) | Unverifiable comparison | None |
+| "Trusted Structural Engineers", "Tampa Bay's trusted structural engineering firm for over 30 years" (home page, RSS feed) | No source for "trusted"; the firm dates from 2007 | None |
+| "successful" projects, "proven process", "expert" services | No source | Is there a project outcome a client would confirm? |
+| "countless multi-faceted design and construction projects which have met goals to reduce construction cost and time" (about) | No count or record of the outcomes | Which completed projects and results can you document? |
+| "Tampa Bay" and the current year on related-project cards when the CMS had none | Invented by the page | Fill in the location and year fields in WordPress |
 
 ## CMS content to fix (WordPress, not code)
 

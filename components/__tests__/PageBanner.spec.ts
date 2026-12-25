@@ -4,6 +4,8 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import PageBanner from '../PageBanner.vue'
 
 // Mock @vueuse/core
@@ -53,6 +55,14 @@ describe('PageBanner Component', () => {
     const section = wrapper.find('section')
     expect(section.classes()).toContain('h-[50vh]')
     expect(section.classes()).toContain('min-h-[400px]')
+  })
+
+  it('is a short band that grows with its text when compact', () => {
+    const wrapper = mount(PageBanner, { props: { headline: 'Test', compact: true } })
+    const classes = wrapper.find('section').classes()
+    expect(classes).toContain('min-h-[17.5rem]')
+    expect(classes).not.toContain('h-[50vh]')
+    expect(classes).not.toContain('min-h-[400px]')
   })
 
   it('has correct background color class', () => {
@@ -250,5 +260,16 @@ describe('PageBanner Component', () => {
     })
     // NuxtImg is stubbed but we can check the props are being passed
     expect(wrapper.vm).toBeDefined()
+  })
+
+  // jsdom does not apply SFC styles, so read the source
+  it('never hides its text while it rises into place', () => {
+    const source = readFileSync(resolve(__dirname, '../PageBanner.vue'), 'utf8')
+    const styles = source.slice(source.indexOf('<style'))
+
+    expect(styles).not.toMatch(/opacity\s*:\s*0(?![.\d])/)
+    for (const part of ['headline', 'subheadline']) {
+      expect(styles).toMatch(new RegExp(`\\.banner-animate-${part} \\{\\s*animation: rise [^;]* backwards;`))
+    }
   })
 })

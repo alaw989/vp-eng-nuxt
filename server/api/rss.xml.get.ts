@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     },
     {
       title: 'Featured Projects from Our Portfolio',
-      description: 'Explore our portfolio of successful engineering projects across Tampa Bay including commercial, marine, residential, and industrial structures.',
+      description: 'Explore our portfolio of structural engineering projects including commercial, marine, residential, and industrial structures.',
       link: `${siteUrl}/projects`,
       pubDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toUTCString(),
       category: 'Projects'
@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>VP Associates - Structural Engineering</title>
-    <description>Tampa Bay's trusted structural engineering firm for over 30 years. Providing comprehensive structural engineering services including steel, concrete, masonry, foundations, and seawalls.</description>
+    <description>Structural engineering firm in Tampa, FL with over 30 years of combined experience. Services include steel, concrete, masonry, foundations, and seawalls.</description>
     <link>${siteUrl}/</link>
     <atom:link href="${siteUrl}/api/rss.xml" rel="self" type="application/rss+xml" />
     <language>en-us</language>

@@ -51,6 +51,12 @@ describe('wordpressRoutes', () => {
     expect(await wordpressRoutes(WP, fetchImpl)).toEqual(['/projects/caf%C3%A9-deck'])
   })
 
+  it('throws when the project list is empty', async () => {
+    const fetchImpl = fetchFor({ '/projects?': page([]), '/services?': page(['steel-detailing']) })
+
+    await expect(wordpressRoutes(WP, fetchImpl)).rejects.toThrow(/projects.*empty/)
+  })
+
   it('throws when WordPress responds with an error status', async () => {
     const fetchImpl = fetchFor({
       '/projects?': new Response('Bad Gateway', { status: 502 }),

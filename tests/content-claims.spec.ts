@@ -57,6 +57,20 @@ const unsupported: Array<[string, RegExp]> = [
   // Placeholder license number and social links presented as real
   ['license number', /PEC-\d+/],
   ['placeholder social links', /href="https:\/\/(www\.)?(linkedin|facebook)\.com\/?"/],
+  // Portfolio drawings show sites in other states
+  ['portfolio location', /across Tampa Bay/i],
+  // Nothing shows who trusts the firm, how fast it works or what it saves
+  ['client trust', /trusted by architects|trusted structural engineer/i],
+  ['project outcomes', /successful (structural )?engineering|proven process/i],
+  ['expert services', /\bexpert (\$\{|structural|steel|concrete|masonry|foundation|wood)/i],
+  ['speed', /fast turnaround/i],
+  ['cost saving', /cost[- ]effective/i],
+  ['review outcome', /no red flags|no delays/i],
+  ['superiority', /delivers superior/i],
+  ['project volume', /countless|multi-faceted/i],
+  // A project with no location or year in the CMS shows neither
+  ['invented project location', /project_location\)?\s*\|\|\s*'[^']/],
+  ['invented project year', /project_year\s*\|\|\s*new Date/],
 ]
 
 describe('content claims', () => {

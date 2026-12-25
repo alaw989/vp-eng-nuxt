@@ -271,14 +271,14 @@ describe('useInternalApi Composable', () => {
       expect(result.services.length).toBeGreaterThan(0)
     })
 
-    it('should have valid static projects data structure', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
+    it('invents no projects when the read fails', async () => {
+      const { useInternalProjects, useInternalProject, useInternalFeaturedProjects } = await import('../useInternalApi')
 
-      const result = await useInternalProjects()
-
-      expect(result.projects).toBeDefined()
-      expect(Array.isArray(result.projects)).toBe(true)
-      expect(result.projects.length).toBeGreaterThan(0)
+      const list = await useInternalProjects()
+      expect(list.projects).toEqual([])
+      expect(list.error).toBeTruthy()
+      expect((await useInternalProject('tampa-high-rise-tower')).project).toBeNull()
+      expect((await useInternalFeaturedProjects()).featuredProjects).toEqual([])
     })
 
     it('static services should have required fields', async () => {
@@ -292,20 +292,6 @@ describe('useInternalApi Composable', () => {
       expect(firstService).toHaveProperty('slug')
       expect(firstService).toHaveProperty('excerpt')
       expect(firstService).toHaveProperty('content')
-    })
-
-    it('static projects should have required fields', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-      const firstProject = result.projects[0]
-
-      expect(firstProject).toHaveProperty('id')
-      expect(firstProject).toHaveProperty('title')
-      expect(firstProject).toHaveProperty('slug')
-      expect(firstProject).toHaveProperty('excerpt')
-      expect(firstProject).toHaveProperty('content')
-      expect(firstProject).toHaveProperty('project_meta')
     })
 
     it('static services should include all expected services', async () => {
@@ -326,24 +312,6 @@ describe('useInternalApi Composable', () => {
       expect(slugs).toContain('steel-detailing')
     })
 
-    it('static projects should include featured projects', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-      const featuredProjects = result.projects.filter((p: any) => p.project_meta?.featured)
-
-      expect(featuredProjects.length).toBeGreaterThan(0)
-    })
-
-    it('static projects should have various categories', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-      const categories = [...new Set(result.projects.map((p: any) => p.project_meta?.category))]
-
-      expect(categories.length).toBeGreaterThan(1)
-    })
-
     it('should have fallback for useInternalService by slug', async () => {
       const { useInternalService } = await import('../useInternalApi')
 
@@ -359,35 +327,6 @@ describe('useInternalApi Composable', () => {
       const result = await useInternalService('non-existent-service')
 
       expect(result.service).toBeNull()
-    })
-
-    it('should have fallback for useInternalProject by slug', async () => {
-      const { useInternalProject } = await import('../useInternalApi')
-
-      const result = await useInternalProject('tampa-high-rise-tower')
-
-      expect(result.project).toBeDefined()
-      expect(result.project?.slug).toBe('tampa-high-rise-tower')
-    })
-
-    it('should return null for non-existent project slug', async () => {
-      const { useInternalProject } = await import('../useInternalApi')
-
-      const result = await useInternalProject('non-existent-project')
-
-      expect(result.project).toBeNull()
-    })
-
-    it('should return featured projects from static data', async () => {
-      const { useInternalFeaturedProjects } = await import('../useInternalApi')
-
-      const result = await useInternalFeaturedProjects()
-
-      expect(result.featuredProjects).toBeDefined()
-      expect(Array.isArray(result.featuredProjects)).toBe(true)
-      result.featuredProjects.forEach((p: any) => {
-        expect(p.project_meta?.featured).toBe(true)
-      })
     })
 
     it('should return empty array for team (static fallback)', async () => {
@@ -511,37 +450,6 @@ describe('useInternalApi Composable', () => {
       })
     })
 
-    it('all static projects have location field', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.project_meta).toBeDefined()
-        expect(project.project_meta?.location).toBeDefined()
-      })
-    })
-
-    it('all static projects have year field', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.project_meta?.year).toBeDefined()
-      })
-    })
-
-    it('all static projects have category field', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.project_meta?.category).toBeDefined()
-      })
-    })
-
     it('static services data has correct count', async () => {
       const { useInternalServices } = await import('../useInternalApi')
 
@@ -550,13 +458,6 @@ describe('useInternalApi Composable', () => {
       expect(result.services.length).toBe(10)
     })
 
-    it('static projects data has correct count', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      expect(result.projects.length).toBe(6)
-    })
   })
 
   describe('useInternalProjects parameters', () => {
@@ -861,28 +762,6 @@ describe('useInternalApi Composable', () => {
       })
     })
 
-    it('static projects have content field', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.content).toBeDefined()
-        expect(project.content.rendered).toBeDefined()
-      })
-    })
-
-    it('static projects have excerpt field', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.excerpt).toBeDefined()
-        expect(project.excerpt.rendered).toBeDefined()
-      })
-    })
-
     it('static services have excerpt field', async () => {
       const { useInternalServices } = await import('../useInternalApi')
 
@@ -894,15 +773,6 @@ describe('useInternalApi Composable', () => {
       })
     })
 
-    it('static data includes square_footage for projects', async () => {
-      const { useInternalProjects } = await import('../useInternalApi')
-
-      const result = await useInternalProjects()
-
-      result.projects.forEach((project: any) => {
-        expect(project.project_meta?.square_footage).toBeDefined()
-      })
-    })
   })
 
   describe('URLSearchParams construction', () => {
