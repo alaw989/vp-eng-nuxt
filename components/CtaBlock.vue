@@ -94,7 +94,7 @@ const props = withDefaults(defineProps<{
   compact?: boolean
 }>(), {
   subheadline: '',
-  primaryLabel: 'Contact Us',
+  primaryLabel: 'Send us your project',
   primaryTo: '/contact',
   secondaryLabel: '',
   secondaryTo: '',

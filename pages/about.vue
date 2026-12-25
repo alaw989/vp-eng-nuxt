@@ -207,7 +207,6 @@
       compact
       headline="Ready to Work Together?"
       subheadline="Let's discuss how VP Associates can bring expertise to your next project"
-      primary-label="Contact Us Today"
     />
   </div>
 </template>

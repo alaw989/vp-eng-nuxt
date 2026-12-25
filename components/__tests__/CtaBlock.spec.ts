@@ -21,7 +21,7 @@ describe('CtaBlock Component', () => {
     })
     expect(wrapper.find('h2').text()).toBe('Ready to Start Your Project?')
     expect(wrapper.text()).toContain('Talk to us')
-    expect(wrapper.find('a[href="/contact"]').text()).toContain('Contact Us')
+    expect(wrapper.find('a[href="/contact"]').text()).toContain('Send us your project')
   })
 
   it('offers the phone number and email by default', () => {

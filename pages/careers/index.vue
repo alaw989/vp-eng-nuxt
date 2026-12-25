@@ -47,7 +47,7 @@
     </AppSection>
 
     <!-- CTA Section -->
-    <CtaBlock compact headline="Questions about working with us?" />
+    <CtaBlock compact headline="Questions about working with us?" primary-label="Ask about careers" />
   </div>
 </template>
 

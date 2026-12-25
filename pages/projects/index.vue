@@ -223,7 +223,7 @@
     <!-- CTA Section -->
     <CtaBlock
       compact
-      headline="Start Your Project Today"
+      headline="Ready to Start Your Project?"
       subheadline="Let's add your project to our portfolio of successful engineering solutions"
     />
   </div>

@@ -184,7 +184,7 @@
                 to="/contact"
                 class="btn-primary w-full"
               >
-                Contact Us
+                Send us your project
                 <Icon name="mdi:arrow-right" class="w-5 h-5" />
               </NuxtLink>
             </div>
@@ -195,8 +195,7 @@
       <!-- Services CTA -->
       <CtaBlock
         compact
-        headline="Engineering Excellence for Every Project"
-        primary-label="Get a Quote"
+        headline="Ready to Start Your Project?"
         secondary-label="Our Services"
         secondary-to="/services"
       />

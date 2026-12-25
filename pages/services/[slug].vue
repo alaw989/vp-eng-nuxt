@@ -77,7 +77,7 @@
                 to="/contact"
                 class="btn-primary"
               >
-                Get a Quote
+                Send us your project
                 <Icon name="mdi:arrow-right" class="w-5 h-5" />
               </NuxtLink>
             </div>
@@ -167,7 +167,7 @@
       <!-- CTA -->
       <CtaBlock
         compact
-        headline="Ready to Discuss Your Project?"
+        headline="Ready to Start Your Project?"
         :subheadline="`Our team is ready to provide expert ${serviceTitleInSentence} services`"
       />
     </template>
