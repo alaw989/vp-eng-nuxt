@@ -102,6 +102,45 @@ describe('service worker precache', () => {
   })
 })
 
+describe('service worker image rules', () => {
+  // The first rule to claim an image request, matched as Workbox's router does
+  async function ruleFor(address: string) {
+    vi.stubGlobal('defineNuxtConfig', (config: unknown) => config)
+    const { default: config } = await import('../nuxt.config')
+    vi.unstubAllGlobals()
+    const url = new URL(address, 'https://vp-associates.com')
+    const sameOrigin = url.origin === 'https://vp-associates.com'
+    const rule = (config as any).pwa.workbox.runtimeCaching.find(({ urlPattern }: any) => {
+      if (typeof urlPattern === 'function') {
+        // The generated worker gets only the function's source, so rebuild it from that
+        const match = new Function(`return (${urlPattern})`)()
+        return match({ url, sameOrigin, request: { mode: 'no-cors' } })
+      }
+      const found = urlPattern.exec(url.href)
+      return found !== null && (sameOrigin || found.index === 0)
+    })
+    return rule && { handler: rule.handler, ...rule.options }
+  }
+
+  it.each([
+    '/images/team/a.jpg',
+    '/images/hero-1.webp',
+    '/_ipx/w_800&f_webp/images/hero/a.jpg',
+  ])('refreshes %s behind the cached copy', async (path) => {
+    expect(await ruleFor(path)).toMatchObject({
+      handler: 'StaleWhileRevalidate',
+      cacheName: 'site-image-cache',
+      // Otherwise the HTTP cache answers the refresh with the old photo
+      fetchOptions: { cache: 'no-cache' },
+    })
+  })
+
+  it('leaves other images cache-first', async () => {
+    expect(await ruleFor('/icons/icon-192.png')).toMatchObject({ handler: 'CacheFirst', cacheName: 'image-cache' })
+    expect(await ruleFor('https://cms.vp-associates.com/images/a.jpg')).toBeUndefined()
+  })
+})
+
 describe('new versions of the site', () => {
   it('wait for the visitor instead of reloading an open page', () => {
     const config = readFileSync(join(ROOT, 'nuxt.config.ts'), 'utf8')

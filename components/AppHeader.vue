@@ -23,35 +23,35 @@
           <NuxtLink
             to="/"
             :aria-current="route.path === '/' ? 'page' : undefined"
-            class="text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline"
+            :class="desktopLinkClass"
           >
             Home
           </NuxtLink>
           <NuxtLink
             to="/about"
             :aria-current="route.path === '/about' ? 'page' : undefined"
-            class="text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline"
+            :class="desktopLinkClass"
           >
             About
           </NuxtLink>
           <NuxtLink
             to="/services"
             :aria-current="route.path.startsWith('/services') ? 'page' : undefined"
-            class="text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline"
+            :class="desktopLinkClass"
           >
             Services
           </NuxtLink>
           <NuxtLink
             to="/projects"
             :aria-current="route.path.startsWith('/projects') ? 'page' : undefined"
-            class="text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline"
+            :class="desktopLinkClass"
           >
             Projects
           </NuxtLink>
           <NuxtLink
             to="/careers"
             :aria-current="route.path === '/careers' ? 'page' : undefined"
-            class="text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline"
+            :class="desktopLinkClass"
           >
             Careers
           </NuxtLink>
@@ -134,7 +134,7 @@
             to="/"
             @click="isOpen = false"
             :aria-current="route.path === '/' ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="mobilePageLinkClass"
           >
             Home
           </NuxtLink>
@@ -142,7 +142,7 @@
             to="/about"
             @click="isOpen = false"
             :aria-current="route.path === '/about' ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="mobilePageLinkClass"
           >
             About
           </NuxtLink>
@@ -150,7 +150,7 @@
             to="/services"
             @click="isOpen = false"
             :aria-current="route.path.startsWith('/services') ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="mobilePageLinkClass"
           >
             Services
           </NuxtLink>
@@ -158,7 +158,7 @@
             to="/projects"
             @click="isOpen = false"
             :aria-current="route.path.startsWith('/projects') ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="mobilePageLinkClass"
           >
             Projects
           </NuxtLink>
@@ -166,7 +166,7 @@
             to="/careers"
             @click="isOpen = false"
             :aria-current="route.path === '/careers' ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            :class="mobilePageLinkClass"
           >
             Careers
           </NuxtLink>
@@ -175,7 +175,8 @@
             target="_blank"
             rel="noopener noreferrer"
             @click="isOpen = false"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-2"
+            class="flex items-center gap-2"
+            :class="mobileLinkClass"
           >
             Client Portal
             <Icon name="mdi:open-in-new" class="w-4 h-4" />
@@ -184,7 +185,8 @@
             to="/search"
             @click="isOpen = false"
             :aria-current="route.path === '/search' ? 'page' : undefined"
-            class="block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium underline-offset-4 decoration-2 aria-[current=page]:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-2"
+            class="flex items-center gap-2"
+            :class="mobilePageLinkClass"
           >
             <Icon name="mdi:magnify" class="w-5 h-5" />
             Search
@@ -206,9 +208,12 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
 import { useEscapeKey } from '~/composables/useKeyboardNavigation'
+import { PHONE as phone, PHONE_HREF as phoneHref } from '~/utils/contact'
 
-const phone = '(813) 486-2079'
-const phoneHref = '+18134862079'
+// One class list per menu; only links to pages take the current-page underline
+const desktopLinkClass = 'text-neutral-700 hover:text-primary transition-colors duration-300 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm px-2 py-1 underline-offset-8 decoration-2 aria-[current=page]:underline'
+const mobileLinkClass = 'block px-4 py-3 rounded-sm hover:bg-neutral-100 transition-colors text-neutral-700 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
+const mobilePageLinkClass = `${mobileLinkClass} underline-offset-4 decoration-2 aria-[current=page]:underline`
 
 const isOpen = ref(false)
 const isScrolled = ref(false)

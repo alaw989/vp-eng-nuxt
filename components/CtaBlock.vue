@@ -80,6 +80,7 @@
 
 <script setup lang="ts">
 import { useScrollReveal } from '~/composables/useScrollReveal'
+import { PHONE as phone, PHONE_HREF as phoneHref } from '~/utils/contact'
 
 const props = withDefaults(defineProps<{
   headline: string
@@ -102,8 +103,6 @@ const props = withDefaults(defineProps<{
   compact: false
 })
 
-const phone = '(813) 486-2079'
-const phoneHref = '+18134862079'
 const email = 'info@vp-associates.com'
 
 const buttonClass = computed(() => [

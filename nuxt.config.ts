@@ -304,7 +304,7 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,woff2}'],
       // Banner drawings (full ~105KB, lite ~20KB gzipped) are fetched by
       // BannerDrawing when a banner needs one; only that device's size is used
-      // Photos are left out too: image-cache keeps the ones a visitor views.
+      // Photos are left out too: the image rules below keep the viewed ones.
       // The header logo stays in, so the offline page has it. Project and
       // service detail pages are cached when visited, not all up front.
       globIgnores: [
@@ -366,7 +366,22 @@ export default defineNuxtConfig({
             }
           }
         },
-        // Cache images with cache-first strategy
+        // The site's own photos keep their names when replaced: show the cached
+        // copy at once and fetch the new one for next time. 'no-cache' makes
+        // that fetch ask the server, not the long-lived HTTP cache.
+        {
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/(images|_ipx)\//.test(url.pathname),
+          handler: 'StaleWhileRevalidate',
+          options: {
+            cacheName: 'site-image-cache',
+            fetchOptions: { cache: 'no-cache' },
+            expiration: {
+              maxEntries: 100,
+              maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+            }
+          }
+        },
+        // Cache other images with cache-first strategy
         {
           urlPattern: /\.(?:png|jpg|jpeg|webp|avif|gif|svg)$/i,
           handler: 'CacheFirst',

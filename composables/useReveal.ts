@@ -21,6 +21,8 @@ export function useReveal(
   const target = ref<HTMLElement>()
   let animations: Animation[] = []
   let observer: IntersectionObserver | undefined
+  // Read during setup: true on a full page load, false on a client-side navigation
+  const { isHydrating } = useNuxtApp()
 
   const clear = () => {
     animations.forEach(animation => animation.cancel())
@@ -52,21 +54,30 @@ export function useReveal(
     return true
   }
 
+  const stopLooking = () => {
+    window.removeEventListener('scroll', armOnScroll)
+    window.removeEventListener('scrollend', stopLooking)
+  }
+
   const armOnScroll = () => {
-    if (arm()) window.removeEventListener('scroll', armOnScroll)
+    if (arm()) stopLooking()
   }
 
   onMounted(() => {
     const root = target.value
     if (!root || typeof root.animate !== 'function' || !('IntersectionObserver' in window)) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // A client-side navigation mounts the new page before the router scrolls
-    // to its top, so look again as that scroll happens
-    if (!arm() && window.scrollY > 0) window.addEventListener('scroll', armOnScroll, { passive: true })
+    if (arm() || isHydrating || window.scrollY <= 0) return
+    // Content on screen is being read, so it is never hidden later
+    if (root.getBoundingClientRect().bottom > 0) return
+    // A client-side navigation mounts the new page before the router scrolls,
+    // so look again during that one scroll and not after it
+    window.addEventListener('scroll', armOnScroll, { passive: true })
+    window.addEventListener('scrollend', stopLooking)
   })
 
   onBeforeUnmount(() => {
-    window.removeEventListener('scroll', armOnScroll)
+    stopLooking()
     window.removeEventListener('beforeprint', clear)
     observer?.disconnect()
     clear()
