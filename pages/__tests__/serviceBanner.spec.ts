@@ -6,13 +6,15 @@ import { describe, it, expect, vi } from 'vitest'
 import { defineComponent, h, Suspense, computed, ref, watchEffect } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import PageBanner from '../../components/PageBanner.vue'
+import ProjectCard from '../../components/ProjectCard.vue'
 import ServicePage from '../services/[slug].vue'
 
 const route = vi.hoisted(() => ({ slug: '' }))
+const projects = vi.hoisted(() => ({ list: [] as object[] }))
 
 vi.mock('#app', () => ({
   useFetch: async (url: string) => ({
-    data: ref(url.endsWith('/services') ? { title: { rendered: 'A Service' } } : []),
+    data: ref(url.endsWith('/services') ? { title: { rendered: 'A Service' } } : projects.list),
     pending: ref(false),
     error: ref(null),
   }),
@@ -27,7 +29,7 @@ vi.stubGlobal('useJsonld', () => {})
 vi.stubGlobal('computed', computed)
 vi.stubGlobal('watchEffect', watchEffect)
 
-async function render(slug: string) {
+async function render(slug: string, components: Record<string, object> = {}) {
   route.slug = slug
   const wrapper = mount(defineComponent({ render: () => h(Suspense, null, { default: () => h(ServicePage) }) }), {
     global: {
@@ -36,6 +38,7 @@ async function render(slug: string) {
         // Nuxt auto-imports these; only the banner is under test
         ...Object.fromEntries(['ServiceDetailSkeleton', 'NuxtLink', 'AppSection', 'AppBreadcrumbs', 'SectionHeading', 'ProcessSteps', 'ProjectCard', 'ServiceCard', 'LazySocialShare', 'CtaBlock', 'Icon']
           .map(name => [name, { render: () => null }])),
+        ...components,
       },
       stubs: {
         NuxtImg: { props: ['src'], template: '<img :src="src">' },
@@ -59,5 +62,21 @@ describe('service page banner', () => {
     expect(wrapper.find('section img').exists()).toBe(false)
     expect(wrapper.find('[data-testid="banner-drawing"]').attributes('data-src'))
       .toBe(`/images/drawings/${drawing}.svg`)
+  })
+})
+
+describe('service page related projects', () => {
+  it.each([[0, ''], ['0', ''], ['', ''], ['2019', '2019']])('year %j reads %j on the card', async (year, shown) => {
+    projects.list = [{ slug: 'p', title: { rendered: 'Concrete slab' }, custom_fields: { project_year: year } }]
+    const wrapper = await render('concrete-design', {
+      AppSection: { template: '<section><slot /></section>' },
+      NuxtLink: { template: '<a><slot /></a>' },
+      ProjectCard,
+    })
+    const card = wrapper.findComponent(ProjectCard)
+    expect(card.find('h3').text()).toBe('Concrete slab')
+    expect(card.find('h3 ~ div').exists()).toBe(shown !== '')
+    if (shown) expect(card.find('h3 ~ div').text()).toBe(shown)
+    projects.list = []
   })
 })

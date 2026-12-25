@@ -91,9 +91,9 @@
       <!-- Projects Grid with staggered animation. As many columns as cards
            (up to three) from tablet width, so no row is left part empty; fewer
            than three are capped so they don't grow huge -->
-      <div :class="['grid grid-cols-1 gap-8 mb-12 stagger-children', featuredColumns]">
+      <div :class="['grid grid-cols-1 gap-8 mb-12', featuredColumns]">
         <ProjectCard
-          v-for="(project, index) in featuredProjects"
+          v-for="project in featuredProjects"
           :key="project.slug"
           :title="project.title"
           :slug="project.slug"
@@ -108,7 +108,6 @@
             : '(min-width: 1280px) 768px, (min-width: 1024px) calc(66.6vw - 86px), (min-width: 768px) calc(66.6vw - 74px), calc(200vw - 64px)'"
           :dark-mode="true"
           class="stagger-item"
-          :style="{ animationDelay: `${index * 100}ms` }"
         />
       </div>
 
@@ -232,15 +231,6 @@ if (import.meta.prerender && projectsError.value) {
 }
 const projectsData = computed(() => (projectsResponse.value as any)?.data || [])
 
-// Icon mapping for project categories
-const projectIcons: Record<string, string> = {
-  'Marine': 'mdi:anchor',
-  'Commercial': 'mdi:office-building',
-  'Residential': 'mdi:home',
-  'Industrial': 'mdi:warehouse',
-  'Institutional': 'mdi:school',
-}
-
 // The project's own image, or '' so the card shows its placeholder
 const getProjectImage = (project: any): string => {
   // First try: PDF preview thumbnail (featured media is the PDF itself and _embed of it is forbidden)
@@ -268,56 +258,23 @@ const getProjectImage = (project: any): string => {
 const getProjectImageSrcset = (project: any): string =>
   project.project_pdfs_resolved?.[0]?.thumbnail ? (project.project_pdfs_resolved[0].thumbnail_srcset || '') : ''
 
-// Transform projects data for carousel display
-const carouselSlides = computed(() => {
+// Up to three projects marked featured in WordPress, else the first three
+const featuredProjects = computed(() => {
   if (!projectsData.value || !Array.isArray(projectsData.value)) return []
-  return projectsData.value.slice(0, 5).map((p: any, index: number) => ({
-    id: index + 1,
+
+  const featured = projectsData.value
+    .filter((p: any) => p.custom_fields?.project_featured === '1' || p.custom_fields?.project_featured === true)
+  const source = featured.length > 0 ? featured : projectsData.value
+
+  return source.slice(0, 3).map((p: any) => ({
     title: decodeHtmlEntities(p.title?.rendered) || 'Project',
     slug: p.slug || 'project',
     description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: p.custom_fields?.project_category || 'Project',
     location: p.custom_fields?.project_location || '',
     year: p.custom_fields?.project_year || '',
-    icon: projectIcons[p.custom_fields?.project_category as string] || 'mdi:office-building',
-    image: getProjectImage(p), // Use actual project image from API
+    image: getProjectImage(p),
     imageSrcset: getProjectImageSrcset(p),
-  }))
-})
-
-// Featured projects - prioritizes WP marked featured, then falls back to first 3
-const featuredProjects = computed(() => {
-  if (!projectsData.value || !Array.isArray(projectsData.value)) return []
-
-  // First, try to get projects marked as featured in WordPress
-  const wpFeatured = projectsData.value
-    .filter((p: any) => p.custom_fields?.project_featured === '1' || p.custom_fields?.project_featured === true)
-    .slice(0, 3)
-
-  // If we have WP featured projects, use those
-  if (wpFeatured.length > 0) {
-    return wpFeatured.map((p: any) => ({
-      title: decodeHtmlEntities(p.title?.rendered) || 'Project',
-      slug: p.slug || 'project',
-      description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
-      category: p.custom_fields?.project_category || 'Project',
-      location: p.custom_fields?.project_location || '',
-      year: p.custom_fields?.project_year || '',
-      image: getProjectImage(p),
-      imageSrcset: getProjectImageSrcset(p),
-    }))
-  }
-
-  // Otherwise, use carousel slides (first 3 projects) with fallback images
-  return carouselSlides.value.slice(0, 3).map((slide: any) => ({
-    title: slide.title,
-    slug: slide.slug,
-    description: slide.description,
-    category: slide.category,
-    location: slide.location,
-    year: slide.year,
-    image: slide.image,
-    imageSrcset: slide.imageSrcset,
   }))
 })
 

@@ -193,6 +193,13 @@ describe('HeroStatic Component', () => {
     expect(wrapper.find('a[href="/projects"]').text()).toBe('See our drawings')
   })
 
+  it('has no props for the drawings link, which is fixed', () => {
+    const props = Object.keys((HeroStatic as unknown as { props: object }).props)
+
+    expect(props).not.toContain('secondaryText')
+    expect(props).not.toContain('secondaryLink')
+  })
+
   it("shows VP's own drawing, lighter on phones, and no photo", () => {
     const wrapper = mount(HeroStatic, { global: { stubs: globalStubs } })
     const drawing = wrapper.find('[data-testid="hero-drawing"]')

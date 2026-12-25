@@ -479,9 +479,9 @@ const allProjects = computed(() => {
     slug: p.slug || 'project',
     description: decodeHtmlEntities(p.excerpt?.rendered?.replace(/<[^>]*>/g, '')) || '',
     category: decodeHtmlEntities(p.custom_fields?.project_category) || 'Project',
-    // Empty location and year stay hidden, as on the project page
+    // An empty location stays hidden; ProjectCard also hides an unset year
     location: decodeHtmlEntities(p.custom_fields?.project_location) || '',
-    year: String(p.custom_fields?.project_year || '').trim().replace(/^0$/, ''),
+    year: p.custom_fields?.project_year || '',
     // Get image from API
     image: (() => {
       // Try images array first

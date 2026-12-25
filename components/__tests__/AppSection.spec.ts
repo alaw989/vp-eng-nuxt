@@ -224,27 +224,14 @@ describe('AppSection Component', () => {
     expect(innerDiv.exists()).toBe(true)
   })
 
-
-
-
-
-  it('sets up scroll reveal when animateOnScroll is true', () => {
+  it('adds no animation classes of its own for animateOnScroll or staggerChildren', () => {
     const wrapper = mount(AppSection, {
-      props: { animateOnScroll: true },
+      props: { animateOnScroll: true, staggerChildren: true },
       slots: { default: '<div>Content</div>' }
     })
-    // Section should have scroll-reveal class
-    const section = wrapper.find('section')
-    expect(section.classes()).toContain('scroll-reveal')
-  })
-
-  it('adds stagger-children class when staggerChildren is true', () => {
-    const wrapper = mount(AppSection, {
-      props: { staggerChildren: true },
-      slots: { default: '<div>Content</div>' }
-    })
-    const section = wrapper.find('section')
-    expect(section.classes()).toContain('stagger-children')
+    const classes = wrapper.find('section').classes()
+    expect(classes).not.toContain('scroll-reveal')
+    expect(classes).not.toContain('stagger-children')
   })
 
   it('holds a section and its stagger items only once they are below the screen', () => {

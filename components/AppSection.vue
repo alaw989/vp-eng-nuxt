@@ -1,15 +1,7 @@
 <template>
   <section
     ref="target"
-    :class="[
-      'section relative overflow-hidden',
-      bgColorClass,
-      paddingClass,
-      {
-        'scroll-reveal': animateOnScroll,
-        'stagger-children': staggerChildren
-      }
-    ]"
+    :class="['section relative overflow-hidden', bgColorClass, paddingClass]"
   >
     <!-- Top gradient fade (optional divider) -->
     <div v-if="topFade" class="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-white/80 to-transparent pointer-events-none"></div>

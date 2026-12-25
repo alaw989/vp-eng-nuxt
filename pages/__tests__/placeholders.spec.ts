@@ -104,6 +104,22 @@ describe('home page featured row', () => {
     expect(wrapper.findAll('article')).toHaveLength(n)
     expect(wrapper.find('article').element.parentElement!.classList).toContain(columns)
   })
+
+  it.each([['marked featured', '1'], ['none marked', '0']])('shows the first three in order when %s', async (_, flag) => {
+    api.data['/api/projects'] = ['a', 'b', 'c', 'd'].map(slug => featured(slug, flag))
+    const wrapper = await render(HomePage)
+    expect(wrapper.findAll('article').map(a => a.text())).toEqual(['a', 'b', 'c'])
+  })
+
+  it('leaves no dead animation class or delay on the grid and cards', async () => {
+    api.data['/api/projects'] = [featured('a'), featured('b')]
+    const wrapper = await render(HomePage)
+    for (const card of wrapper.findAll('article')) {
+      expect(card.classes()).toContain('stagger-item')
+      expect(card.attributes('style')).toBeUndefined()
+      expect(card.element.parentElement!.classList).not.toContain('stagger-children')
+    }
+  })
 })
 
 describe('projects page count', () => {

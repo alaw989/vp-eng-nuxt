@@ -31,11 +31,10 @@
             <Icon name="mdi:arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </NuxtLink>
           <NuxtLink
-            v-if="secondaryText"
-            :to="secondaryLink"
+            to="/projects"
             class="btn h-12 px-8 border-white/70 text-white hover:bg-white/10 focus-visible:outline-white"
           >
-            {{ secondaryText }}
+            See our drawings
           </NuxtLink>
         </div>
       </div>
@@ -62,8 +61,6 @@ interface HeroProps {
   subheadline?: string  // Override variant subheadline
   ctaText?: string
   ctaLink?: string
-  secondaryText?: string
-  secondaryLink?: string
   showCta?: boolean
 }
 
@@ -92,8 +89,6 @@ const props = withDefaults(defineProps<HeroProps>(), {
   subheadline: '',
   ctaText: 'Send us your project',
   ctaLink: '/contact',
-  secondaryText: 'See our drawings',
-  secondaryLink: '/projects',
   showCta: true
 })
 
