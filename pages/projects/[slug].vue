@@ -3,8 +3,29 @@
     <!-- Loading state -->
     <ProjectDetailSkeleton v-if="pending" />
 
-    <!-- Error state -->
-    <div v-else-if="error || !project" class="min-h-screen flex items-center justify-center">
+    <!-- Failed read: the project may well exist -->
+    <div v-else-if="error" class="min-h-screen flex items-center justify-center px-4">
+      <div class="text-center">
+        <Icon name="mdi:alert-circle" class="w-16 h-16 text-alert mx-auto mb-4" />
+        <h1 class="text-2xl font-bold text-neutral-900 mb-2">This page could not load</h1>
+        <p class="text-neutral-600 mb-6">Check your connection and try again.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn-primary" @click="refresh()">
+            Try again
+          </button>
+          <NuxtLink
+            to="/projects"
+            class="inline-flex items-center gap-2 px-6 py-3 font-semibold text-primary hover:underline underline-offset-4"
+          >
+            <Icon name="mdi:arrow-left" class="w-5 h-5" />
+            Back to Projects
+          </NuxtLink>
+        </div>
+      </div>
+    </div>
+
+    <!-- Read fine, and there is no such project -->
+    <div v-else-if="!project" class="min-h-screen flex items-center justify-center">
       <div class="text-center">
         <Icon name="mdi:alert-circle" class="w-16 h-16 text-alert mx-auto mb-4" />
         <h1 class="text-2xl font-bold text-neutral-900 mb-2">Project Not Found</h1>
@@ -214,16 +235,25 @@ const activeTab = ref<'images' | 'documents'>('images')
 
 // Fetch project data directly from WordPress API (static build has no server API routes)
 const config = useRuntimeConfig()
-const { data: wpProjects, pending, error } = await useFetch(
+const { data: wpProjects, pending, error, refresh } = await useFetch(
   `${config.public.wpApiUrl}/projects`,
   {
     query: { slug, _embed: 'true', per_page: 1 },
-    transform: (data: any[]) => data?.[0] || null,
+    transform: (data: any) => {
+      // Anything else (a PHP notice before the JSON arrives as a string) is a failed read
+      if (!Array.isArray(data)) throw new Error('Expected a list of projects')
+      if (data.length === 0) return null
+      // WordPress percent-encodes slugs outside ASCII and ignores case
+      if (decodeURIComponent(String(data[0]?.slug)).toLowerCase() !== slug.toLowerCase()) {
+        throw new Error('Read a different project')
+      }
+      return data[0]
+    },
   }
 )
 
-// A failed read must stop the build, not publish "Project Not Found" at a real URL
-if (import.meta.prerender && error.value) {
+// Every prerendered URL is a real project: anything else must stop the build
+if (import.meta.prerender && (error.value || !wpProjects.value)) {
   throw createError({ statusCode: 500, statusMessage: `Could not read project "${slug}"`, fatal: true })
 }
 

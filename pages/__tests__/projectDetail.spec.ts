@@ -8,10 +8,27 @@ import { mount, flushPromises } from '@vue/test-utils'
 import PageBanner from '../../components/PageBanner.vue'
 import ProjectPage from '../projects/[slug].vue'
 
-const api = vi.hoisted(() => ({ project: {} as Record<string, any> }))
+// What the CMS answers; each read runs the page's transform as useFetch does
+const api = vi.hoisted(() => ({ body: [] as unknown, down: false }))
 
 vi.mock('#app', () => ({
-  useFetch: async () => ({ data: ref(api.project), pending: ref(false), error: ref(null) }),
+  useFetch: async (_url: string, options: { transform: (body: unknown) => unknown }) => {
+    const data = ref<unknown>()
+    const error = ref<unknown>(null)
+    const refresh = async () => {
+      try {
+        if (api.down) throw new Error('offline')
+        data.value = options.transform(api.body)
+        error.value = null
+      }
+      catch (e) {
+        data.value = undefined
+        error.value = e
+      }
+    }
+    await refresh()
+    return { data, error, pending: ref(false), refresh }
+  },
   useRoute: () => ({ params: { slug: 's-101' } }),
   useRuntimeConfig: () => ({ public: { wpApiUrl: '/wp' } }),
 }))
@@ -22,9 +39,11 @@ vi.stubGlobal('usePageMeta', () => {})
 vi.stubGlobal('useJsonld', () => {})
 vi.stubGlobal('computed', computed)
 vi.stubGlobal('watchEffect', watchEffect)
+vi.stubGlobal('createError', (options: { statusMessage: string }) => new Error(options.statusMessage))
 
 // What the CMS sends for a sheet nobody has described
 const empty = {
+  slug: 's-101',
   title: { rendered: 's-101' },
   content: { rendered: '' },
   excerpt: { rendered: '' },
@@ -32,7 +51,12 @@ const empty = {
 }
 
 async function render(project: Record<string, any>) {
-  api.project = project
+  api.body = [project]
+  api.down = false
+  return mountPage()
+}
+
+async function mountPage() {
   const wrapper = mount(defineComponent({ render: () => h(Suspense, null, { default: () => h(ProjectPage) }) }), {
     global: {
       components: { PageBanner },
@@ -99,5 +123,70 @@ describe('project page with filled CMS fields', () => {
   it('keeps an overview that is only a picture', async () => {
     const wrapper = await render({ ...empty, content: { rendered: '<figure><img src="/a.png"></figure>' } })
     expect(headings(wrapper)).toContain('Project Overview')
+  })
+})
+
+describe('project page reads in the browser', () => {
+  it('says it could not load, and loads on retry', async () => {
+    api.down = true
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('This page could not load')
+    expect(wrapper.text()).not.toContain('Project Not Found')
+
+    api.down = false
+    api.body = [empty]
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('This page could not load')
+    expect(wrapper.text()).toContain('Project Details')
+  })
+
+  it.each(['<br />Notice[]', [{ ...empty, slug: 'another-job' }]])('treats %j as a failed read', async (body) => {
+    api.down = false
+    api.body = body
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('This page could not load')
+    expect(wrapper.text()).not.toContain('Project Not Found')
+  })
+
+  it('says not found only when the CMS answers with no project', async () => {
+    api.down = false
+    api.body = []
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('Project Not Found')
+    expect(wrapper.text()).not.toContain('This page could not load')
+  })
+})
+
+describe('project page during prerender', () => {
+  async function prerender(body: unknown) {
+    api.down = false
+    api.body = body
+    const thrown: unknown[] = []
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    ;(globalThis as any).__prerender = true
+    try {
+      mount(defineComponent({ render: () => h(Suspense, null, { default: () => h(ProjectPage) }) }), {
+        global: { config: { errorHandler: e => thrown.push(e) }, stubs: { ProjectDetailSkeleton: true, Icon: true, NuxtLink: true, PageBanner: true, AppSection: true, CtaBlock: true } },
+      })
+      await flushPromises()
+    }
+    finally {
+      delete (globalThis as any).__prerender
+      vi.mocked(console.warn).mockRestore()
+    }
+    return thrown.map(e => (e as Error).message)
+  }
+
+  it.each([
+    ['an empty list', []],
+    ['a string body', '<br />Notice[{"slug":"s-101"}]'],
+    ['another project', [{ ...empty, slug: 'another-job' }]],
+  ])('stops the build on %s', async (_name, body) => {
+    expect(await prerender(body)).toContain('Could not read project "s-101"')
+  })
+
+  it('builds the page for the requested project', async () => {
+    expect(await prerender([empty])).toEqual([])
   })
 })
