@@ -96,8 +96,8 @@
             </p>
             <p class="flex items-center gap-3">
               <Icon name="mdi:phone" class="w-5 h-5 flex-shrink-0" />
-              <a href="tel:+18134862079" class="hover:text-white transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark rounded-sm px-2 py-1">
-                (813) 486-2079
+              <a :href="`tel:${PHONE_HREF}`" class="hover:text-white transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark rounded-sm px-2 py-1">
+                {{ PHONE }}
               </a>
             </p>
             <p class="flex items-center gap-3">
@@ -133,5 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import { PHONE, PHONE_HREF } from '~/utils/contact'
+
 const currentYear = new Date().getFullYear()
 </script>

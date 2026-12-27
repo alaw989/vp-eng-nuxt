@@ -212,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { PHONE_HREF } from '~/utils/contact'
 import { decodeHtmlEntities, stripHtml } from '~/utils/html'
 import { peStates } from '~/utils/peStates'
 
@@ -248,7 +249,7 @@ useJsonld({
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+1-813-486-2079',
+    telephone: PHONE_HREF,
     contactType: 'sales',
   },
   sameAs: [

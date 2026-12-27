@@ -157,6 +157,7 @@
 </template>
 
 <script setup lang="ts">
+import { PHONE_HREF } from '~/utils/contact'
 import { decodeHtmlEntities } from '~/utils/html'
 import { wpImageUrl } from '~/utils/wpImage'
 
@@ -180,7 +181,7 @@ useJsonld({
   name: 'VP Associates',
   description: 'Structural Engineering Services in Tampa Bay',
   url: 'https://vp-associates.com',
-  telephone: '+1-813-486-2079',
+  telephone: PHONE_HREF,
   email: 'info@vp-associates.com',
   address: {
     '@type': 'PostalAddress',

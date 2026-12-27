@@ -5,6 +5,7 @@
  * /api/contact to the whiteboard's Laravel app on the same droplet, which saves
  * each submission and emails it to the firm.
  */
+import { PHONE } from './contact'
 
 export interface ContactFormInput {
   firstName: string
@@ -25,7 +26,7 @@ export interface ContactSubmitResult {
 }
 
 export const CONTACT_SUCCESS_MESSAGE = 'Thank you for your message! We\'ll be in touch soon.'
-export const CONTACT_ERROR_MESSAGE = 'Sorry, your message could not be sent. Please try again or call us at (813) 486-2079.'
+export const CONTACT_ERROR_MESSAGE = `Sorry, your message could not be sent. Please try again or call us at ${PHONE}.`
 const RATE_LIMIT_MESSAGE = 'Too many submissions. Please try again later.'
 
 /**
