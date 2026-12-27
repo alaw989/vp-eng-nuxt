@@ -103,7 +103,7 @@
                 <li><strong>Restriction:</strong> Request restriction of processing</li>
               </ul>
               <p class="text-neutral-700 mt-4">
-                To exercise these rights, please contact us at privacy@vp-associates.com or call us at (813) 486-2079.
+                To exercise these rights, please contact us at privacy@vp-associates.com or call us at {{ PHONE }}.
               </p>
             </section>
 
@@ -136,7 +136,7 @@
               </p>
               <div class="space-y-2 text-neutral-700">
                 <p><strong>Email:</strong> privacy@vp-associates.com</p>
-                <p><strong>Phone:</strong> (813) 486-2079</p>
+                <p><strong>Phone:</strong> {{ PHONE }}</p>
                 <p><strong>Address:</strong> 6202 Courtney Drive, Tampa, FL 33615</p>
               </div>
             </div>
@@ -148,6 +148,8 @@
 </template>
 
 <script setup lang="ts">
+import { PHONE } from '~/utils/contact'
+
 // SEO Meta Tags
 usePageMeta({
   title: 'Privacy Policy',

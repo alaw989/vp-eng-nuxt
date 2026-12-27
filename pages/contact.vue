@@ -12,9 +12,9 @@
       <template #eyebrow>
         Tampa, FL ·
         <a
-          href="tel:+18134862079"
+          :href="`tel:${PHONE_HREF}`"
           class="inline-block py-3 -my-3 underline decoration-white/40 underline-offset-4 hover:text-white focus-visible:ring-2 focus-visible:ring-white rounded-sm"
-        >(813) 486-2079</a>
+        >{{ PHONE }}</a>
       </template>
     </PageBanner>
 
@@ -256,14 +256,14 @@
               </div>
 
               <!-- The whole row is the link so the tap target is the 48px row, not one line of text -->
-              <a href="tel:+18134862079" class="group flex items-start gap-4 rounded-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <a :href="`tel:${PHONE_HREF}`" class="group flex items-start gap-4 rounded-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <div class="w-12 h-12 bg-primary/10 rounded-sm flex items-center justify-center flex-shrink-0">
                   <Icon name="mdi:phone" class="w-6 h-6 text-primary" />
                 </div>
                 <div>
                   <div class="font-semibold text-neutral-900 mb-1">Phone</div>
                   <span class="text-primary group-hover:text-primary-dark group-hover:underline transition-colors duration-300">
-                    (813) 486-2079
+                    {{ PHONE }}
                   </span>
                 </div>
               </a>
@@ -301,7 +301,9 @@
 </template>
 
 <script setup lang="ts">
+import { PHONE, PHONE_HREF } from '~/utils/contact'
 import { submitContactForm } from '~/utils/contactForm'
+
 // Route meta for screen reader announcements
 definePageMeta({
   title: 'Contact'
@@ -315,7 +317,7 @@ const contactBreadcrumbs = [
 // SEO Meta Tags
 usePageMeta({
   title: 'Contact Us',
-  description: 'Contact VP Associates for structural engineering services in Tampa Bay. Call (813) 486-2079 or send us a message.',
+  description: `Contact VP Associates for structural engineering services in Tampa Bay. Call ${PHONE} or send us a message.`,
   keywords: 'contact structural engineer, Tampa Bay engineering, VP Associates contact, engineering consultation',
 })
 
@@ -326,7 +328,7 @@ useJsonld({
   mainEntity: {
     '@type': 'LocalBusiness',
     name: 'VP Associates',
-    telephone: '+1-813-486-2079',
+    telephone: PHONE_HREF,
     email: 'info@vp-associates.com',
     address: {
       '@type': 'PostalAddress',

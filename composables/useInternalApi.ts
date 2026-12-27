@@ -157,68 +157,6 @@ export async function useInternalProjects(page = 1, perPage = 12, category?: str
 }
 
 /**
- * Fetch single project by slug; null and the error when the read fails
- */
-export async function useInternalProject(slug: string) {
-  try {
-    const { data, error } = await useFetch(`/api/projects/${slug}`)
-
-    if (error.value || !data.value) {
-      throw new Error('API request failed')
-    }
-
-    const response = data.value as any
-    if (!response.success) {
-      throw new Error(response.error || 'API returned error')
-    }
-
-    return {
-      project: response.data,
-      error: null,
-      useStatic: false,
-    }
-  } catch (e: any) {
-    console.warn(`Failed to fetch project "${slug}" from API:`, e.message)
-    return {
-      project: null,
-      error: e,
-      useStatic: true,
-    }
-  }
-}
-
-/**
- * Fetch featured projects; an empty list and the error when the read fails
- */
-export async function useInternalFeaturedProjects() {
-  try {
-    const { data, error } = await useFetch('/api/projects?featured=true&per_page=6')
-
-    if (error.value || !data.value) {
-      throw new Error('API request failed')
-    }
-
-    const response = data.value as any
-    if (!response.success) {
-      throw new Error(response.error || 'API returned error')
-    }
-
-    return {
-      featuredProjects: response.data,
-      error: null,
-      useStatic: false,
-    }
-  } catch (e: any) {
-    console.warn('Failed to fetch featured projects from API:', e.message)
-    return {
-      featuredProjects: [],
-      error: e,
-      useStatic: true,
-    }
-  }
-}
-
-/**
  * Fetch team members with fallback
  */
 export async function useInternalTeam() {

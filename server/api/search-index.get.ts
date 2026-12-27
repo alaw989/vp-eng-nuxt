@@ -7,6 +7,7 @@
  * it with utils/search.ts. A WordPress failure throws rather than shipping an
  * index with no services or projects in it.
  */
+import { PHONE } from '~/utils/contact'
 import { decodeHtmlEntities, stripHtml } from '~/utils/html'
 import type { SearchItem } from '~/utils/search'
 
@@ -16,7 +17,7 @@ const staticPages: SearchItem[] = [
   { type: 'page', title: 'Services', slug: 'services', url: '/services', icon: 'mdi:cogs', description: 'Every structural engineering service we offer' },
   { type: 'page', title: 'Projects', slug: 'projects', url: '/projects', icon: 'mdi:folder-multiple', description: 'Our portfolio of completed projects', keywords: 'portfolio work drawings' },
   { type: 'page', title: 'Careers', slug: 'careers', url: '/careers', icon: 'mdi:briefcase', description: 'Working at VP Associates', keywords: 'jobs employment hiring positions resume' },
-  { type: 'page', title: 'Contact Us', slug: 'contact', url: '/contact', icon: 'mdi:email', description: 'Call (813) 486-2079 or send us a message', keywords: 'quote phone email address message' },
+  { type: 'page', title: 'Contact Us', slug: 'contact', url: '/contact', icon: 'mdi:email', description: `Call ${PHONE} or send us a message`, keywords: 'quote phone email address message' },
   { type: 'page', title: 'Site Map', slug: 'sitemap', url: '/sitemap', icon: 'mdi:sitemap', description: 'Every page on the site' },
   { type: 'page', title: 'Privacy Policy', slug: 'privacy', url: '/privacy', icon: 'mdi:shield-account', description: 'How we collect, use and protect your information' },
   { type: 'page', title: 'Terms of Service', slug: 'terms', url: '/terms', icon: 'mdi:file-document', description: 'Terms for using this website' },

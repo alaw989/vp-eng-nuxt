@@ -163,6 +163,7 @@
 
 <script setup lang="ts">
 import { decodeHtmlEntities } from '~/utils/html'
+import { PROJECTS_PAGE_QUERY } from '~/utils/projects'
 
 // SEO Meta Tags
 usePageMeta({
@@ -188,25 +189,25 @@ const mainPages = [
   },
   {
     label: 'Services',
-    to: '/services',
+    href: '/services',
     icon: 'mdi:cogs',
     description: 'Our engineering services'
   },
   {
     label: 'Projects',
-    to: '/projects',
+    href: '/projects',
     icon: 'mdi:folder-multiple',
     description: 'Project portfolio'
   },
   {
     label: 'Careers',
-    to: '/careers',
+    href: '/careers',
     icon: 'mdi:briefcase',
     description: 'Join our team'
   },
   {
     label: 'Contact',
-    to: '/contact',
+    href: '/contact',
     icon: 'mdi:email',
     description: 'Get in touch'
   },
@@ -245,7 +246,7 @@ const services = computed(() => {
 })
 const pending = ref(false)
 
-const projectsResult = await useInternalProjects()
+const projectsResult = await useInternalProjects(1, PROJECTS_PAGE_QUERY.per_page)
 // Stop the build rather than publish a sitemap with no projects
 if (import.meta.prerender && (projectsResult.error || projectsResult.projects.length === 0)) {
   throw createError({ statusCode: 500, statusMessage: 'Could not read the project list', fatal: true })

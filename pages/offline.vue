@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PHONE, PHONE_HREF } from '~/utils/contact'
+
 usePageMeta({
   title: 'Offline - VP Associates',
   description: 'You are currently offline. Please check your internet connection.',
@@ -105,10 +107,10 @@ function reloadPage() {
               Phone
             </h3>
             <a
-              href="tel:+18134862079"
+              :href="`tel:${PHONE_HREF}`"
               class="text-primary hover:text-primary/80 transition-colors"
             >
-              (813) 486-2079
+              {{ PHONE }}
             </a>
           </div>
           <div>

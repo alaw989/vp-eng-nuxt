@@ -11,7 +11,8 @@ const api = vi.hoisted(() => ({ result: {} as { projects: any[], error: Error | 
 
 vi.stubGlobal('usePageMeta', () => {})
 vi.stubGlobal('useInternalServices', async () => ({ services: [] }))
-vi.stubGlobal('useInternalProjects', async () => api.result)
+const useInternalProjects = vi.fn(async (_page?: number, _perPage?: number) => api.result)
+vi.stubGlobal('useInternalProjects', useInternalProjects)
 vi.stubGlobal('createError', (options: { statusMessage: string }) => new Error(options.statusMessage))
 
 async function render(projects: any[], error: Error | null = null) {
@@ -20,7 +21,7 @@ async function render(projects: any[], error: Error | null = null) {
   const wrapper = mount(defineComponent({ render: () => h(Suspense, null, { default: () => h(SitemapPage) }) }), {
     global: {
       config: { errorHandler: e => thrown.push((e as Error).message) },
-      stubs: { AppSection: { template: '<section><slot /></section>' }, AppBreadcrumbs: true, Icon: true },
+      stubs: { AppSection: { template: '<section><slot /></section>' }, AppBreadcrumbs: true, Icon: true, NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } },
     },
   })
   await flushPromises()
@@ -56,5 +57,21 @@ describe('sitemap projects', () => {
     const { wrapper, thrown } = await render([], new Error('offline'))
     expect(thrown).toEqual([])
     expect(wrapper.find('h1').text()).toBe('Site Map')
+  })
+
+  it('asks for every project, not just the first page', async () => {
+    await render([project])
+    expect(useInternalProjects).toHaveBeenLastCalledWith(1, 100)
+  })
+})
+
+describe('sitemap links', () => {
+  it('gives every link a destination', async () => {
+    const { wrapper } = await render([project])
+    const links = wrapper.findAll('a')
+    expect(links.length).toBeGreaterThan(9)
+    expect(links.filter(a => !a.attributes('href')).map(a => a.text())).toEqual([])
+    const hrefs = links.map(a => a.attributes('href'))
+    expect(hrefs).toEqual(expect.arrayContaining(['/services', '/projects', '/careers', '/contact']))
   })
 })

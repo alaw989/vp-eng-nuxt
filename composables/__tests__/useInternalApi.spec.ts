@@ -229,16 +229,6 @@ describe('useInternalApi Composable', () => {
       expect(typeof useInternalProjects).toBe('function')
     })
 
-    it('should export useInternalProject function', async () => {
-      const { useInternalProject } = await import('../useInternalApi')
-      expect(typeof useInternalProject).toBe('function')
-    })
-
-    it('should export useInternalFeaturedProjects function', async () => {
-      const { useInternalFeaturedProjects } = await import('../useInternalApi')
-      expect(typeof useInternalFeaturedProjects).toBe('function')
-    })
-
     it('should export useInternalTeam function', async () => {
       const { useInternalTeam } = await import('../useInternalApi')
       expect(typeof useInternalTeam).toBe('function')
@@ -272,13 +262,11 @@ describe('useInternalApi Composable', () => {
     })
 
     it('invents no projects when the read fails', async () => {
-      const { useInternalProjects, useInternalProject, useInternalFeaturedProjects } = await import('../useInternalApi')
+      const { useInternalProjects } = await import('../useInternalApi')
 
       const list = await useInternalProjects()
       expect(list.projects).toEqual([])
       expect(list.error).toBeTruthy()
-      expect((await useInternalProject('tampa-high-rise-tower')).project).toBeNull()
-      expect((await useInternalFeaturedProjects()).featuredProjects).toEqual([])
     })
 
     it('static services should have required fields', async () => {
@@ -457,7 +445,6 @@ describe('useInternalApi Composable', () => {
 
       expect(result.services.length).toBe(10)
     })
-
   })
 
   describe('useInternalProjects parameters', () => {
@@ -522,26 +509,6 @@ describe('useInternalApi Composable', () => {
       expect(result).toHaveProperty('useStatic')
     })
 
-    it('useInternalProject returns correct structure', async () => {
-      const { useInternalProject } = await import('../useInternalApi')
-
-      const result = await useInternalProject('tampa-high-rise-tower')
-
-      expect(result).toHaveProperty('project')
-      expect(result).toHaveProperty('error')
-      expect(result).toHaveProperty('useStatic')
-    })
-
-    it('useInternalFeaturedProjects returns correct structure', async () => {
-      const { useInternalFeaturedProjects } = await import('../useInternalApi')
-
-      const result = await useInternalFeaturedProjects()
-
-      expect(result).toHaveProperty('featuredProjects')
-      expect(result).toHaveProperty('error')
-      expect(result).toHaveProperty('useStatic')
-    })
-
     it('useInternalTeam returns correct structure', async () => {
       const { useInternalTeam } = await import('../useInternalApi')
 
@@ -601,25 +568,6 @@ describe('useInternalApi Composable', () => {
         data: { slug: 'test-service', title: { rendered: 'Test Service' } },
       }
       expect(mockResponse.data.slug).toBe('test-service')
-    })
-
-    it('useInternalProject returns project data on successful API response', async () => {
-      const mockResponse = {
-        success: true,
-        data: { slug: 'test-project', title: { rendered: 'Test Project' } },
-      }
-      expect(mockResponse.data.slug).toBe('test-project')
-    })
-
-    it('useInternalFeaturedProjects returns featured projects on success', async () => {
-      const mockResponse = {
-        success: true,
-        data: [
-          { slug: 'project-1', featured: true },
-          { slug: 'project-2', featured: true },
-        ],
-      }
-      expect(mockResponse.data).toHaveLength(2)
     })
 
     it('useInternalTeam returns team data on successful API response', async () => {
@@ -686,15 +634,6 @@ describe('useInternalApi Composable', () => {
       const result = await useInternalService('does-not-exist')
 
       expect(result.service).toBeNull()
-      expect(result.error).toBeDefined()
-    })
-
-    it('useInternalProject returns error for non-existent slug', async () => {
-      const { useInternalProject } = await import('../useInternalApi')
-
-      const result = await useInternalProject('does-not-exist')
-
-      expect(result.project).toBeNull()
       expect(result.error).toBeDefined()
     })
   })
@@ -772,7 +711,6 @@ describe('useInternalApi Composable', () => {
         expect(service.excerpt.rendered).toBeDefined()
       })
     })
-
   })
 
   describe('URLSearchParams construction', () => {
